@@ -1,0 +1,2406 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FIRE Kalkulator za Republiku Hrvatsku</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --c-bg: #0f1117;
+            --c-surface: #181b24;
+            --c-surface-2: #1e2230;
+            --c-surface-3: #252a38;
+            --c-border: #2a3040;
+            --c-border-focus: #4a8eff;
+            --c-text: #e8eaed;
+            --c-text-dim: #8b92a5;
+            --c-text-muted: #5a6178;
+            --c-accent: #4a8eff;
+            --c-accent-dim: rgba(74,142,255,0.15);
+            --c-green: #34d399;
+            --c-green-dim: rgba(52,211,153,0.12);
+            --c-red: #f87171;
+            --c-red-dim: rgba(248,113,113,0.12);
+            --c-yellow: #fbbf24;
+            --c-yellow-dim: rgba(251,191,36,0.12);
+            --c-purple: #a78bfa;
+            --c-purple-dim: rgba(167,139,250,0.12);
+            --c-orange: #fb923c;
+            --shadow: 0 1px 3px rgba(0,0,0,0.3);
+            --shadow-lg: 0 8px 24px rgba(0,0,0,0.4);
+            --radius: 12px;
+            --radius-sm: 8px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'DM Sans', -apple-system, sans-serif;
+            background: var(--c-bg);
+            color: var(--c-text);
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .container { max-width: 1360px; margin: 0 auto; padding: 16px; }
+
+        /* ─── Header ─── */
+        header {
+            background: var(--c-surface);
+            border: 1px solid var(--c-border);
+            padding: 28px 24px;
+            border-radius: var(--radius);
+            margin-bottom: 16px;
+            position: relative;
+            overflow: hidden;
+        }
+        header::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--c-accent), var(--c-green), var(--c-purple));
+        }
+        header h1 {
+            font-size: 1.6rem;
+            font-weight: 700;
+            letter-spacing: -0.03em;
+            margin-bottom: 4px;
+        }
+        header p { font-size: 0.85rem; color: var(--c-text-dim); }
+
+        .header-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .mojamirovina-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: var(--c-accent-dim);
+            color: var(--c-accent);
+            padding: 8px 16px;
+            border-radius: var(--radius-sm);
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.82rem;
+            border: 1px solid rgba(74,142,255,0.25);
+            transition: all 0.2s;
+        }
+        .mojamirovina-link:hover { background: rgba(74,142,255,0.25); }
+
+        /* ─── Tabs ─── */
+        .main-tabs {
+            display: flex;
+            gap: 4px;
+            margin-bottom: 16px;
+            background: var(--c-surface);
+            border: 1px solid var(--c-border);
+            border-radius: var(--radius);
+            padding: 4px;
+        }
+        .main-tab-btn {
+            flex: 1;
+            padding: 10px 16px;
+            border: none;
+            background: transparent;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.88rem;
+            color: var(--c-text-dim);
+            font-family: inherit;
+            transition: all 0.2s;
+        }
+        .main-tab-btn:hover { color: var(--c-text); background: var(--c-surface-2); }
+        .main-tab-btn.active {
+            background: var(--c-accent);
+            color: white;
+        }
+        .main-tab-content { display: none; }
+        .main-tab-content.active { display: block; }
+
+        /* ─── Grid ─── */
+        .main-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+
+        /* ─── Cards ─── */
+        .card {
+            background: var(--c-surface);
+            border-radius: var(--radius);
+            padding: 20px;
+            border: 1px solid var(--c-border);
+        }
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--c-border);
+        }
+        .card-icon {
+            width: 34px; height: 34px;
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            flex-shrink: 0;
+        }
+        .card-icon.timeline { background: var(--c-yellow-dim); }
+        .card-icon.pension { background: var(--c-accent-dim); }
+        .card-icon.fire { background: var(--c-green-dim); }
+        .card-icon.mc { background: var(--c-purple-dim); }
+        .card-icon.tracker { background: var(--c-green-dim); }
+        .card h2 { font-size: 0.95rem; font-weight: 600; }
+
+        /* ─── Forms ─── */
+        .form-group { margin-bottom: 12px; }
+        .form-group label {
+            display: block;
+            margin-bottom: 4px;
+            font-weight: 500;
+            color: var(--c-text-dim);
+            font-size: 0.8rem;
+        }
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 9px 12px;
+            border: 1px solid var(--c-border);
+            border-radius: var(--radius-sm);
+            font-size: 0.9rem;
+            background: var(--c-surface-2);
+            color: var(--c-text);
+            font-family: 'DM Mono', monospace;
+            transition: border-color 0.2s;
+        }
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: var(--c-accent);
+            box-shadow: 0 0 0 3px var(--c-accent-dim);
+        }
+        .form-group select { cursor: pointer; }
+        .input-hint { font-size: 0.72rem; color: var(--c-text-muted); margin-top: 3px; }
+        .input-hint a { color: var(--c-accent); }
+
+        /* ─── Phase Boxes ─── */
+        .phase-box {
+            background: var(--c-surface-2);
+            border-radius: var(--radius-sm);
+            padding: 12px;
+            margin-bottom: 10px;
+            border-left: 3px solid var(--c-border);
+        }
+        .phase-box.working { border-left-color: var(--c-green); }
+        .phase-box.gap { border-left-color: var(--c-yellow); }
+        .phase-box.retirement { border-left-color: var(--c-purple); }
+        .phase-box h4 { font-size: 0.82rem; margin-bottom: 8px; font-weight: 600; }
+
+        .savings-rate-box {
+            background: var(--c-green-dim);
+            border: 1px solid rgba(52,211,153,0.3);
+            border-radius: var(--radius-sm);
+            padding: 12px;
+            text-align: center;
+            margin-top: 10px;
+        }
+        .savings-rate-box .rate {
+            font-size: 1.6rem;
+            font-weight: 700;
+            font-family: 'DM Mono', monospace;
+            color: var(--c-green);
+        }
+        .savings-rate-box .label { font-size: 0.75rem; color: var(--c-text-dim); }
+
+        /* ─── Timeline ─── */
+        .timeline-visual {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            margin-top: 10px;
+            padding: 10px;
+            background: var(--c-surface-2);
+            border-radius: var(--radius-sm);
+            flex-wrap: wrap;
+        }
+        .timeline-point {
+            flex: 1;
+            min-width: 50px;
+            text-align: center;
+            padding: 6px 4px;
+            border-radius: 6px;
+            font-size: 0.68rem;
+        }
+        .timeline-point.current { background: var(--c-accent-dim); color: var(--c-accent); }
+        .timeline-point.working { background: var(--c-green-dim); color: var(--c-green); }
+        .timeline-point.gap { background: var(--c-yellow-dim); color: var(--c-yellow); }
+        .timeline-point.pension { background: var(--c-purple-dim); color: var(--c-purple); }
+        .timeline-point strong { font-family: 'DM Mono', monospace; }
+        .timeline-arrow { font-size: 0.8rem; color: var(--c-text-muted); }
+
+        .gap-info {
+            background: var(--c-green-dim);
+            border: 1px solid rgba(52,211,153,0.2);
+            border-radius: var(--radius-sm);
+            padding: 8px 10px;
+            margin-top: 8px;
+            font-size: 0.78rem;
+            color: var(--c-green);
+        }
+
+        /* ─── Pension Tabs ─── */
+        .tab-container { margin-bottom: 10px; }
+        .tab-buttons { display: flex; gap: 3px; margin-bottom: 10px; }
+        .tab-btn {
+            flex: 1;
+            padding: 7px;
+            border: 1px solid var(--c-border);
+            background: var(--c-surface-2);
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.78rem;
+            color: var(--c-text-dim);
+            font-family: inherit;
+            transition: all 0.2s;
+        }
+        .tab-btn.active {
+            border-color: var(--c-accent);
+            background: var(--c-accent-dim);
+            color: var(--c-accent);
+        }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+
+        .note-box {
+            background: var(--c-yellow-dim);
+            border: 1px solid rgba(251,191,36,0.2);
+            border-radius: var(--radius-sm);
+            padding: 10px;
+            margin-bottom: 10px;
+            font-size: 0.78rem;
+            color: var(--c-yellow);
+        }
+
+        /* ─── Buttons ─── */
+        .btn {
+            width: 100%;
+            padding: 12px 20px;
+            border: none;
+            border-radius: var(--radius-sm);
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 8px;
+            font-family: inherit;
+            transition: all 0.2s;
+        }
+        .btn-primary {
+            background: var(--c-accent);
+            color: white;
+        }
+        .btn-primary:hover { background: #5c99ff; transform: translateY(-1px); box-shadow: 0 4px 12px rgba(74,142,255,0.3); }
+        .btn-secondary { background: var(--c-surface-3); color: var(--c-text-dim); }
+        .btn-secondary:hover { background: var(--c-border); color: var(--c-text); }
+        .btn-success { background: var(--c-green); color: #0f1117; }
+        .btn-success:hover { background: #4ade80; }
+        .btn-danger { background: var(--c-red-dim); color: var(--c-red); border: 1px solid rgba(248,113,113,0.3); }
+        .btn-danger:hover { background: rgba(248,113,113,0.2); }
+
+        /* ─── Validation Errors ─── */
+        .validation-error {
+            background: var(--c-red-dim);
+            border: 1px solid rgba(248,113,113,0.3);
+            border-radius: var(--radius-sm);
+            padding: 10px 14px;
+            margin-bottom: 12px;
+            font-size: 0.82rem;
+            color: var(--c-red);
+        }
+
+        /* ─── Results ─── */
+        .results-section { display: none; margin-top: 16px; }
+        .results-section.active { display: block; }
+
+        .scenarios-wrapper {
+            background: var(--c-surface);
+            border-radius: var(--radius);
+            padding: 20px;
+            border: 1px solid var(--c-border);
+            margin-bottom: 16px;
+        }
+        .scenarios-wrapper h3 {
+            text-align: center;
+            color: var(--c-text);
+            margin-bottom: 16px;
+            font-size: 1rem;
+        }
+        .scenarios-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+        }
+        @media (max-width: 900px) { .scenarios-row { grid-template-columns: 1fr; } }
+
+        .scenario-column {
+            padding: 14px;
+            border-radius: var(--radius-sm);
+            background: var(--c-surface-2);
+            border: 1px solid var(--c-border);
+        }
+        .scenario-title {
+            font-size: 0.88rem;
+            font-weight: 600;
+            margin-bottom: 12px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid var(--c-border);
+        }
+        .pension-option {
+            margin-bottom: 8px;
+            padding: 10px;
+            background: var(--c-surface-3);
+            border-radius: 6px;
+            border: 1px solid transparent;
+        }
+        .pension-option.selected {
+            border-color: var(--c-green);
+            background: var(--c-green-dim);
+        }
+        .pension-option-label { font-size: 0.75rem; color: var(--c-text-dim); margin-bottom: 2px; }
+        .pension-option-value {
+            font-size: 1.15rem;
+            font-weight: 700;
+            font-family: 'DM Mono', monospace;
+        }
+        .pension-option.selected .pension-option-value { color: var(--c-green); }
+        .best-option-badge {
+            display: inline-block;
+            background: var(--c-green);
+            color: #0f1117;
+            padding: 1px 6px;
+            border-radius: 4px;
+            font-size: 0.65rem;
+            font-weight: 700;
+            margin-left: 6px;
+            font-family: 'DM Sans', sans-serif;
+        }
+
+        /* ─── FIRE Results Grid ─── */
+        .fire-results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+        .result-card {
+            background: var(--c-surface-2);
+            border-radius: var(--radius-sm);
+            padding: 14px;
+            text-align: center;
+            border: 1px solid var(--c-border);
+        }
+        .result-card.highlight { border-color: var(--c-accent); background: var(--c-accent-dim); }
+        .result-label { font-size: 0.7rem; color: var(--c-text-dim); margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.03em; }
+        .result-value {
+            font-size: 1.15rem;
+            font-weight: 700;
+            font-family: 'DM Mono', monospace;
+        }
+        .result-value.success { color: var(--c-green); }
+        .result-value.warning { color: var(--c-red); }
+        .result-value.primary { color: var(--c-accent); }
+        .result-subtitle { font-size: 0.68rem; color: var(--c-text-muted); margin-top: 2px; }
+
+        .progress-container { background: var(--c-surface-3); border-radius: 4px; height: 5px; margin: 6px 0; overflow: hidden; }
+        .progress-bar { height: 100%; border-radius: 4px; background: var(--c-accent); transition: width 0.5s ease; }
+        .progress-bar.success { background: var(--c-green); }
+
+        /* ─── Monte Carlo ─── */
+        .monte-carlo-section {
+            background: var(--c-surface);
+            border: 1px solid var(--c-border);
+            border-radius: var(--radius);
+            padding: 20px;
+            margin: 16px 0;
+        }
+        .monte-carlo-section h3 {
+            color: var(--c-purple);
+            margin-bottom: 10px;
+            font-size: 1rem;
+        }
+        .mc-options {
+            display: flex;
+            gap: 14px;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        .mc-options label {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.82rem;
+            cursor: pointer;
+            color: var(--c-text-dim);
+        }
+        .mc-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+        .mc-stat-card {
+            background: var(--c-surface-2);
+            border-radius: var(--radius-sm);
+            padding: 12px;
+            text-align: center;
+            border: 1px solid var(--c-border);
+        }
+        .mc-stat-value { font-size: 1.4rem; font-weight: 700; font-family: 'DM Mono', monospace; }
+        .mc-stat-value.high { color: var(--c-green); }
+        .mc-stat-value.medium { color: var(--c-yellow); }
+        .mc-stat-value.low { color: var(--c-red); }
+        .mc-stat-label { font-size: 0.72rem; color: var(--c-text-dim); margin-top: 3px; }
+
+        .mc-legend { display: flex; justify-content: center; gap: 14px; margin-top: 12px; flex-wrap: wrap; }
+        .mc-legend-item { display: flex; align-items: center; gap: 5px; font-size: 0.72rem; color: var(--c-text-dim); }
+        .mc-legend-color { width: 18px; height: 3px; border-radius: 2px; }
+
+        .percentile-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 6px;
+            margin-top: 10px;
+        }
+        @media (max-width: 600px) { .percentile-grid { grid-template-columns: repeat(3, 1fr); } }
+        .percentile-card {
+            background: var(--c-surface-2);
+            border-radius: 6px;
+            padding: 8px;
+            text-align: center;
+            border: 1px solid var(--c-border);
+        }
+        .percentile-label { font-size: 0.65rem; color: var(--c-text-muted); }
+        .percentile-value { font-size: 0.78rem; font-weight: 600; color: var(--c-accent); font-family: 'DM Mono', monospace; }
+
+        /* ─── Charts ─── */
+        .chart-container {
+            background: var(--c-surface);
+            border-radius: var(--radius);
+            padding: 18px;
+            border: 1px solid var(--c-border);
+            margin-top: 16px;
+        }
+        .chart-container h3 { color: var(--c-text); margin-bottom: 10px; font-size: 0.92rem; }
+        .chart-wrapper { position: relative; height: 260px; width: 100%; }
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 16px;
+            margin-top: 16px;
+        }
+        @media (max-width: 768px) { .charts-grid { grid-template-columns: 1fr; } .chart-wrapper { height: 220px; } }
+
+        .detailed-results {
+            background: var(--c-surface);
+            border-radius: var(--radius);
+            padding: 20px;
+            border: 1px solid var(--c-border);
+            margin-top: 16px;
+        }
+        .detailed-results h3 {
+            color: var(--c-text);
+            margin-bottom: 12px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid var(--c-border);
+            font-size: 1rem;
+        }
+
+        .warning-box {
+            background: var(--c-red-dim);
+            border-left: 3px solid var(--c-red);
+            padding: 12px 14px;
+            border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+            margin: 10px 0;
+        }
+        .warning-box h4 { color: var(--c-red); margin-bottom: 4px; font-size: 0.88rem; }
+        .warning-box p { color: var(--c-text-dim); font-size: 0.8rem; }
+
+        .success-box {
+            background: var(--c-green-dim);
+            border-left: 3px solid var(--c-green);
+            padding: 12px 14px;
+            border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+            margin: 10px 0;
+        }
+        .success-box h4 { color: var(--c-green); margin-bottom: 4px; font-size: 0.88rem; }
+        .success-box p { color: var(--c-text-dim); font-size: 0.8rem; }
+
+        /* ─── Tracker ─── */
+        .tracker-section {
+            background: var(--c-surface);
+            border: 1px solid var(--c-border);
+            border-radius: var(--radius);
+            padding: 20px;
+            margin-bottom: 16px;
+        }
+        .tracker-section h3 { color: var(--c-green); margin-bottom: 12px; font-size: 1rem; }
+
+        .tracker-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+        .tracker-stat-card {
+            background: var(--c-surface-2);
+            border-radius: var(--radius-sm);
+            padding: 14px;
+            text-align: center;
+            border: 1px solid var(--c-border);
+        }
+        .tracker-stat-value { font-size: 1.3rem; font-weight: 700; font-family: 'DM Mono', monospace; }
+        .tracker-stat-value.positive { color: var(--c-green); }
+        .tracker-stat-value.negative { color: var(--c-red); }
+        .tracker-stat-value.neutral { color: var(--c-accent); }
+        .tracker-stat-label { font-size: 0.72rem; color: var(--c-text-dim); margin-top: 4px; }
+
+        .tracker-input-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr auto;
+            gap: 10px;
+            align-items: end;
+            margin-bottom: 14px;
+        }
+        @media (max-width: 600px) { .tracker-input-row { grid-template-columns: 1fr; } }
+
+        .entries-table { width: 100%; border-collapse: collapse; margin-top: 14px; }
+        .entries-table th, .entries-table td {
+            padding: 10px;
+            text-align: left;
+            border-bottom: 1px solid var(--c-border);
+            font-size: 0.82rem;
+        }
+        .entries-table th { background: var(--c-surface-2); font-weight: 600; color: var(--c-text-dim); }
+        .entries-table tr:hover { background: var(--c-surface-2); }
+        .entries-table td:nth-child(2) { font-family: 'DM Mono', monospace; }
+
+        .delete-btn {
+            background: var(--c-red-dim);
+            color: var(--c-red);
+            border: 1px solid rgba(248,113,113,0.3);
+            padding: 4px 8px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.72rem;
+        }
+        .delete-btn:hover { background: rgba(248,113,113,0.25); }
+
+        .no-data { text-align: center; padding: 28px; color: var(--c-text-muted); font-style: italic; }
+
+        /* ─── Pillar 3 ─── */
+        .pillar3-section {
+            margin-top: 14px;
+            padding: 14px;
+            background: var(--c-yellow-dim);
+            border-radius: var(--radius-sm);
+            border: 1px solid rgba(251,191,36,0.2);
+        }
+        .pillar3-section h4 { margin-bottom: 8px; color: var(--c-yellow); font-size: 0.88rem; }
+
+        /* ─── Info box ─── */
+        .info-box {
+            background: var(--c-accent-dim);
+            border: 1px solid rgba(74,142,255,0.2);
+            border-radius: var(--radius-sm);
+            padding: 10px 14px;
+            margin-bottom: 10px;
+            font-size: 0.78rem;
+            color: var(--c-accent);
+        }
+
+        /* ─── Print ─── */
+        .print-btn { background: var(--c-surface-3); color: var(--c-text-dim); margin-top: 12px; }
+        @media print {
+            header, .info-banner, .btn, footer, .main-tabs { display: none; }
+            body { background: white; color: black; }
+            .card, .chart-container, .detailed-results, .monte-carlo-section, .scenarios-wrapper {
+                background: white; border: 1px solid #ccc;
+            }
+        }
+
+        footer { text-align: center; padding: 18px; color: var(--c-text-muted); font-size: 0.75rem; margin-top: 20px; }
+        footer a { color: var(--c-accent); }
+
+        /* ─── Responsive ─── */
+        @media (max-width: 768px) {
+            header h1 { font-size: 1.3rem; }
+            .main-grid { grid-template-columns: 1fr; }
+            .card.pension-card { grid-column: span 1 !important; }
+            .pension-inputs-grid { grid-template-columns: 1fr !important; }
+            .fire-results-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        /* ─── Spin animation for calc button ─── */
+        .btn-calculating { pointer-events: none; opacity: 0.7; }
+
+        /* ─── Smooth scrollbar ─── */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: var(--c-bg); }
+        ::-webkit-scrollbar-thumb { background: var(--c-border); border-radius: 4px; }
+
+        /* ─── Export section ─── */
+        .export-section {
+            margin-top: 14px;
+            padding: 14px;
+            background: var(--c-surface-2);
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--c-border);
+        }
+        .export-section h4 { margin-bottom: 8px; color: var(--c-text); font-size: 0.88rem; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="header-row">
+                <div>
+                    <h1>FIRE Kalkulator RH</h1>
+                    <p>Napredno planiranje financijske neovisnosti s Monte Carlo simulacijom</p>
+                </div>
+                <a href="https://mojamirovina.hr" target="_blank" class="mojamirovina-link">🔗 mojamirovina.hr</a>
+            </div>
+        </header>
+
+        <!-- Tabs -->
+        <div class="main-tabs">
+            <button class="main-tab-btn active" onclick="switchMainTab(event, 'calculator-tab')">🧮 Kalkulator</button>
+            <button class="main-tab-btn" onclick="switchMainTab(event, 'tracker-tab')">📊 Praćenje plana</button>
+        </div>
+
+        <!-- Tab 1: Calculator -->
+        <div id="calculator-tab" class="main-tab-content active">
+            <div id="validationErrors"></div>
+
+            <div class="main-grid">
+                <!-- Vremenska crta -->
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-icon timeline">📅</div>
+                        <h2>Vremenska crta</h2>
+                    </div>
+                    <div class="form-group">
+                        <label>Trenutna dob</label>
+                        <input type="number" id="currentAge" min="18" max="80" value="35">
+                    </div>
+                    <div class="form-group">
+                        <label>Dob prestanka rada (FIRE)</label>
+                        <input type="number" id="stopWorkAge" min="25" max="80" value="55">
+                    </div>
+                    <div class="form-group">
+                        <label>Dob umirovljenja (mirovina)</label>
+                        <input type="number" id="pensionAge" min="50" max="80" value="65">
+                    </div>
+                    <div class="form-group">
+                        <label>Očekivani životni vijek</label>
+                        <input type="number" id="lifeExpectancy" min="70" max="110" value="90">
+                    </div>
+                    <div id="gapInfo"></div>
+                    <div class="timeline-visual" id="timelineVisual"></div>
+                </div>
+
+                <!-- Prihodi i troškovi -->
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-icon fire">💰</div>
+                        <h2>Prihodi i troškovi</h2>
+                    </div>
+                    <div class="phase-box working">
+                        <h4>💼 Faza 1: Dok radite</h4>
+                        <div class="form-group">
+                            <label>Mjesečna neto plaća (€)</label>
+                            <input type="number" id="netSalary" value="1200">
+                        </div>
+                        <div class="form-group">
+                            <label>Mjesečni troškovi (€)</label>
+                            <input type="number" id="expensesWorking" value="800">
+                        </div>
+                    </div>
+                    <div class="phase-box gap">
+                        <h4>⏳ Faza 2: Gap (bez plaće)</h4>
+                        <div class="form-group">
+                            <label>Mjesečni troškovi (€)</label>
+                            <input type="number" id="expensesGap" value="1500">
+                            <div class="input-hint">Živite od portfolija + III. stup</div>
+                        </div>
+                    </div>
+                    <div class="phase-box retirement">
+                        <h4>🏖️ Faza 3: U mirovini</h4>
+                        <div class="form-group">
+                            <label>Mjesečni troškovi (€)</label>
+                            <input type="number" id="expensesRetirement" value="1400">
+                        </div>
+                    </div>
+                    <div class="savings-rate-box">
+                        <div class="rate" id="savingsRateDisplay">--%</div>
+                        <div class="label">Stopa štednje</div>
+                    </div>
+                </div>
+
+                <!-- Mirovina -->
+                <div class="card pension-card" style="grid-column: span 2;">
+                    <div class="card-header">
+                        <div class="card-icon pension">🏦</div>
+                        <h2>Mirovina s mojamirovina.hr (ukupni iznosi)</h2>
+                    </div>
+
+                    <div class="note-box">
+                        ℹ️ Unesite <strong>ukupne mjesečne iznose</strong> mirovine koji su prikazani na mojamirovina.hr. 
+                        Kalkulacija koristi najpovoljniju opciju (I.+II.+III. stup).
+                    </div>
+
+                    <div class="info-box">
+                        ✅ Iznosi s mojamirovina.hr su <strong>izraženi u sadašnjim cijenama</strong> (realnim eurima).
+                        Odaberite scenarij koji se koristi u izračunu.
+                    </div>
+
+                    <!-- Scenario selector -->
+                    <div style="display: flex; gap: 4px; margin-bottom: 12px;">
+                        <button class="tab-btn active" id="scenarioBtn_umanjeni" onclick="selectScenario('umanjeni', event)">↓ Umanjeni</button>
+                        <button class="tab-btn" id="scenarioBtn_realni" onclick="selectScenario('realni', event)">≈ Realni</button>
+                        <button class="tab-btn" id="scenarioBtn_uvećani" onclick="selectScenario('uvećani', event)">↑ Uvećani</button>
+                    </div>
+                    <input type="hidden" id="activeScenario" value="umanjeni">
+                    <div id="activeScenarioLabel" style="font-size: 0.75rem; color: var(--c-accent); margin-bottom: 10px; font-weight: 600;">
+                        ▶ Scenarij za izračun: Umanjeni
+                    </div>
+
+                    <div class="tab-container">
+                        <div class="tab-buttons">
+                            <button class="tab-btn active" onclick="switchTab(event, 'umanjeni')">↓ Umanjeni</button>
+                            <button class="tab-btn" onclick="switchTab(event, 'realni')">≈ Realni</button>
+                            <button class="tab-btn" onclick="switchTab(event, 'uvećani')">↑ Uvećani</button>
+                        </div>
+
+                        <div id="umanjeni-tab" class="tab-content active">
+                            <div class="pension-inputs-grid" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;">
+                                <div class="form-group">
+                                    <label>Samo I. stup (€/mj)</label>
+                                    <input type="number" id="only1_umanjeni" value="875">
+                                </div>
+                                <div class="form-group">
+                                    <label>Komb. I.+II. (€/mj)</label>
+                                    <input type="number" id="comb12_umanjeni" value="890">
+                                </div>
+                                <div class="form-group">
+                                    <label>Komb. I.+II.+III. (€/mj)</label>
+                                    <input type="number" id="comb123_umanjeni" value="966">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="realni-tab" class="tab-content">
+                            <div class="pension-inputs-grid" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;">
+                                <div class="form-group">
+                                    <label>Samo I. stup (€/mj)</label>
+                                    <input type="number" id="only1_realni" value="1071">
+                                </div>
+                                <div class="form-group">
+                                    <label>Komb. I.+II. (€/mj)</label>
+                                    <input type="number" id="comb12_realni" value="1139">
+                                </div>
+                                <div class="form-group">
+                                    <label>Komb. I.+II.+III. (€/mj)</label>
+                                    <input type="number" id="comb123_realni" value="1228">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="uvećani-tab" class="tab-content">
+                            <div class="pension-inputs-grid" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;">
+                                <div class="form-group">
+                                    <label>Samo I. stup (€/mj)</label>
+                                    <input type="number" id="only1_uvećani" value="1308">
+                                </div>
+                                <div class="form-group">
+                                    <label>Komb. I.+II. (€/mj)</label>
+                                    <input type="number" id="comb12_uvećani" value="1464">
+                                </div>
+                                <div class="form-group">
+                                    <label>Komb. I.+II.+III. (€/mj)</label>
+                                    <input type="number" id="comb123_uvećani" value="1569">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- III. stup opcija -->
+                    <div class="pillar3-section">
+                        <h4>🎯 Opcije III. stupa (dobrovoljni)</h4>
+                        <label style="display: flex; align-items: center; gap: 10px; cursor: pointer; margin-bottom: 10px;">
+                            <input type="checkbox" id="earlyPillar3Payout" onchange="togglePillar3Options()">
+                            <span style="font-size: 0.85rem;"><strong>III. stup isplaćujem odmah kod prestanka rada</strong></span>
+                        </label>
+                        <div id="pillar3Options" style="display: none; margin-top: 10px; padding-top: 10px; border-top: 1px dashed rgba(251,191,36,0.3);">
+                            <div class="note-box" style="font-size: 0.72rem; margin-bottom: 10px;">
+                                ℹ️ Prema hrvatskom zakonu, III. stup se može početi isplaćivati prije službene mirovine.
+                            </div>
+                            
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px;">
+                                <div class="form-group" style="margin-bottom: 0;">
+                                    <label>Trenutno stanje III. stupa (€)</label>
+                                    <input type="number" id="pillar3Balance" value="0" onchange="calcPillar3GapPayout()">
+                                </div>
+                                <div class="form-group" style="margin-bottom: 0;">
+                                    <label>Očekivani prinos III. stupa (%)</label>
+                                    <input type="number" id="pillar3Return" value="5" step="0.5" onchange="calcPillar3GapPayout()">
+                                    <div class="input-hint">Konzervativno: 4-6%</div>
+                                </div>
+                            </div>
+                            <div class="form-group" style="margin-bottom: 10px;">
+                                <label>Mjesečna uplata u III. stup (€/mj)</label>
+                                <input type="number" id="pillar3MonthlyContrib" value="0">
+                                <div class="input-hint">Vaš mjesečni doprinos do prestanka rada</div>
+                            </div>
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                                <div class="form-group" style="margin-bottom: 0;">
+                                    <label>Mjesečna isplata III. stupa (€/mj)</label>
+                                    <input type="number" id="pillar3MonthlyPayout" value="0">
+                                    <div class="input-hint">Za Gap: <span id="pillar3GapPayout" style="font-weight: bold; color: var(--c-green);">-- €</span></div>
+                                </div>
+                                <div class="form-group" style="margin-bottom: 0;">
+                                    <label>Način isplate</label>
+                                    <select id="pillar3PayoutType" onchange="calcPillar3GapPayout()">
+                                        <option value="temporary">Vremenska renta (samo Gap)</option>
+                                        <option value="lifetime">Doživotna renta</option>
+                                    </select>
+                                </div>
+                            </div>
+                            
+                            <div id="pillar3GapInfo" style="margin-top: 10px; padding: 10px; background: var(--c-green-dim); border-radius: 8px; font-size: 0.78rem; display: none; color: var(--c-green);">
+                                <strong>📊 Izračun za Gap period:</strong><br>
+                                <span id="pillar3GapDetails">--</span>
+                            </div>
+                            
+                            <div style="display: flex; gap: 10px; margin-top: 10px; flex-wrap: wrap;">
+                                <button type="button" class="btn btn-secondary" style="padding: 8px 14px; width: auto; flex: 1;" onclick="calcPillar3GapPayout()">
+                                    🧮 Izračunaj za Gap
+                                </button>
+                                <button type="button" class="btn btn-secondary" style="padding: 8px 14px; width: auto; flex: 1;" onclick="autoCalcPillar3()">
+                                    🔄 Koristi razliku mirovine
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Portfolio & Monte Carlo -->
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-icon mc">📊</div>
+                        <h2>Portfolio & Monte Carlo</h2>
+                    </div>
+                    <div class="form-group">
+                        <label>Trenutni portfolio (€)</label>
+                        <input type="number" id="currentSavings" value="50000">
+                    </div>
+                    <div class="form-group">
+                        <label>Očekivani godišnji prinos (%)</label>
+                        <input type="number" id="expectedReturn" value="7" step="0.5">
+                    </div>
+                    <div class="form-group">
+                        <label>Volatilnost (%)</label>
+                        <input type="number" id="volatility" value="15" step="0.5">
+                        <div class="input-hint">Dionice ~15-20%, balanced ~10-12%</div>
+                    </div>
+                    <div class="form-group">
+                        <label>Stopa povlačenja (FIRE)</label>
+                        <select id="withdrawalRate">
+                            <option value="0.03">3% — Konzervativno</option>
+                            <option value="0.035">3.5%</option>
+                            <option value="0.04" selected>4% — Standardno</option>
+                            <option value="0.045">4.5%</option>
+                            <option value="0.05">5% — Agresivno</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Inflacija (%)</label>
+                        <input type="number" id="inflation" value="2.5" step="0.5">
+                    </div>
+                    <div class="form-group">
+                        <label>Monte Carlo simulacija</label>
+                        <select id="mcSimulations">
+                            <option value="100">100 (brzo)</option>
+                            <option value="500" selected>500 (preporučeno)</option>
+                            <option value="1000">1000 (precizno)</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <button id="calcBtn" class="btn btn-primary" onclick="calculateAll()">🧮 Izračunaj</button>
+
+            <!-- Rezultati -->
+            <div id="resultsSection" class="results-section">
+                
+                <div class="scenarios-wrapper">
+                    <h3 id="scenarioHeader">📊 Projekcija mirovine — sva tri scenarija</h3>
+                    <div class="scenarios-row" id="scenariosRow"></div>
+                </div>
+
+                <!-- Monte Carlo -->
+                <div class="monte-carlo-section">
+                    <h3>🎰 Monte Carlo Simulacija</h3>
+                    <p style="font-size: 0.78rem; color: var(--c-text-dim); margin-bottom: 10px;">
+                        <span id="mcSimCount">500</span> slučajnih scenarija s mjesečnom varijacijom prinosa.
+                    </p>
+                    
+                    <div class="mc-options">
+                        <label>
+                            <input type="checkbox" id="useLogScale" onchange="updateMCChart()">
+                            Logaritamska skala
+                        </label>
+                    </div>
+                    
+                    <div class="mc-stats">
+                        <div class="mc-stat-card">
+                            <div class="mc-stat-value" id="mcSuccessRate">--%</div>
+                            <div class="mc-stat-label">Vjerojatnost uspjeha</div>
+                        </div>
+                        <div class="mc-stat-card">
+                            <div class="mc-stat-value" id="mcMedianEnd">--</div>
+                            <div class="mc-stat-label">Medijan kapitala (realni)</div>
+                            <div class="mc-stat-label" id="mcMedianEndNominal" style="font-size: 0.65rem;">Nominalno: --</div>
+                        </div>
+                        <div class="mc-stat-card">
+                            <div class="mc-stat-value" id="mcBestCase">--</div>
+                            <div class="mc-stat-label">Najbolji scenarij (realni)</div>
+                            <div class="mc-stat-label" id="mcBestCaseNominal" style="font-size: 0.65rem;">Nominalno: --</div>
+                        </div>
+                        <div class="mc-stat-card">
+                            <div class="mc-stat-value" id="mcWorstCase">--</div>
+                            <div class="mc-stat-label">Najgori scenarij (realni)</div>
+                            <div class="mc-stat-label" id="mcWorstCaseNominal" style="font-size: 0.65rem;">Nominalno: --</div>
+                        </div>
+                    </div>
+
+                    <div class="note-box" style="margin-top: 10px; margin-bottom: 8px; font-size: 0.72rem;">
+                        <strong>Percentili (realni / nominalni):</strong> Raspon mogućih ishoda na kraju planiranog razdoblja.
+                    </div>
+                    <div class="percentile-grid">
+                        <div class="percentile-card">
+                            <div class="percentile-label">10% (loše)</div>
+                            <div class="percentile-value" id="p10">--</div>
+                        </div>
+                        <div class="percentile-card">
+                            <div class="percentile-label">25%</div>
+                            <div class="percentile-value" id="p25">--</div>
+                        </div>
+                        <div class="percentile-card">
+                            <div class="percentile-label">50% (medijan)</div>
+                            <div class="percentile-value" id="p50">--</div>
+                        </div>
+                        <div class="percentile-card">
+                            <div class="percentile-label">75%</div>
+                            <div class="percentile-value" id="p75">--</div>
+                        </div>
+                        <div class="percentile-card">
+                            <div class="percentile-label">90% (dobro)</div>
+                            <div class="percentile-value" id="p90">--</div>
+                        </div>
+                    </div>
+
+                    <div class="chart-wrapper" style="height: 280px; margin-top: 14px;">
+                        <canvas id="mcChart"></canvas>
+                    </div>
+
+                    <div class="mc-legend">
+                        <div class="mc-legend-item"><div class="mc-legend-color" style="background: rgba(52,211,153,0.5);"></div> Uspješni</div>
+                        <div class="mc-legend-item"><div class="mc-legend-color" style="background: rgba(248,113,113,0.5);"></div> Neuspješni</div>
+                        <div class="mc-legend-item"><div class="mc-legend-color" style="background: var(--c-accent); height: 3px;"></div> Medijan</div>
+                    </div>
+                </div>
+
+                <!-- Info realni vs nominalni -->
+                <div class="info-box" style="margin-bottom: 14px;">
+                    📌 <strong>Realni</strong> = u današnjim eurima (prilagođeno inflaciji). 
+                    <strong>Nominalni</strong> = stvarni budući iznos (s inflacijom).
+                </div>
+
+                <div class="detailed-results">
+                    <h3>🔥 FIRE Status</h3>
+                    <div class="fire-results-grid">
+                        <div class="result-card">
+                            <div class="result-label">Potreban kapital (realni)</div>
+                            <div class="result-value warning" id="fireCapitalNeeded">0 €</div>
+                            <div class="result-subtitle" id="fireCapitalNeededNominal">Nominalno: -- €</div>
+                        </div>
+                        <div class="result-card">
+                            <div class="result-label">Pri prestanku rada (realni)</div>
+                            <div class="result-value primary" id="capitalAtStopWork">0 €</div>
+                            <div class="result-subtitle" id="capitalAtStopWorkNominal">Nominalno: -- €</div>
+                        </div>
+                        <div class="result-card highlight">
+                            <div class="result-label">Napredak</div>
+                            <div class="result-value" id="fireProgress">0%</div>
+                            <div class="progress-container">
+                                <div class="progress-bar" id="fireProgressBar" style="width: 0%"></div>
+                            </div>
+                        </div>
+                        <div class="result-card">
+                            <div class="result-label">Gap trošak (PV, realni)</div>
+                            <div class="result-value warning" id="gapTotalCost">0 €</div>
+                            <div class="result-subtitle" id="gapTotalCostNominal">Nominalno: -- €</div>
+                        </div>
+                        <div class="result-card">
+                            <div class="result-label">Na umirovljenju (realni)</div>
+                            <div class="result-value primary" id="capitalAtPension">0 €</div>
+                            <div class="result-subtitle" id="capitalAtPensionNominal">Nominalno: -- €</div>
+                        </div>
+                        <div class="result-card" style="border-color: var(--c-green); background: var(--c-green-dim);">
+                            <div class="result-label">Višak kapitala na umir.</div>
+                            <div class="result-value success" id="surplusCapital">0 €</div>
+                            <div class="result-subtitle" id="surplusCapitalSub">Iznad potrebnog za FIRE</div>
+                        </div>
+                    </div>
+
+                    <!-- Retirement Income Breakdown -->
+                    <div style="background: var(--c-surface-2); border: 1px solid var(--c-border); border-radius: var(--radius); padding: 16px; margin-top: 12px; margin-bottom: 12px;">
+                        <h4 style="font-size: 0.88rem; margin-bottom: 12px; color: var(--c-text);">💰 Mjesečni prihod u mirovini (realni €)</h4>
+                        <div class="fire-results-grid" style="margin-bottom: 0;">
+                            <div class="result-card">
+                                <div class="result-label">Državna mirovina</div>
+                                <div class="result-value primary" id="retIncomePension">0 €/mj</div>
+                                <div class="result-subtitle" id="retIncomePensionSub">I. + II. stup</div>
+                            </div>
+                            <div class="result-card">
+                                <div class="result-label">Prihod iz portfolija</div>
+                                <div class="result-value" id="retIncomePortfolio" style="color: var(--c-orange);">0 €/mj</div>
+                                <div class="result-subtitle" id="retIncomePortfolioSub">Portfolio × SWR / 12</div>
+                            </div>
+                            <div class="result-card" style="border-color: var(--c-green); background: var(--c-green-dim);">
+                                <div class="result-label">Ukupni mjesečni prihod</div>
+                                <div class="result-value success" id="totalRetirementIncome">0 €/mj</div>
+                                <div class="result-subtitle" id="totalRetirementIncomeNominal">Nominalno: -- €/mj</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Explanation Box -->
+                    <div id="fireExplanationBox"></div>
+
+                    <div id="fireStatusBox"></div>
+                </div>
+
+                <div class="chart-container">
+                    <h3>📈 Projekcija portfolija (realne vrijednosti)</h3>
+                    <div class="chart-wrapper">
+                        <canvas id="mainChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="charts-grid">
+                    <div class="chart-container">
+                        <h3>💰 Mjesečni prihodi po fazama</h3>
+                        <div class="chart-wrapper">
+                            <canvas id="incomeChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="chart-container">
+                        <h3>📉 Potrošnja kapitala od prestanka rada</h3>
+                        <div class="chart-wrapper">
+                            <canvas id="drawdownChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <button class="btn print-btn" onclick="window.print()">🖨️ Ispiši</button>
+            </div>
+        </div>
+
+        <!-- Tab 2: Plan Tracker -->
+        <div id="tracker-tab" class="main-tab-content">
+            <div class="tracker-section">
+                <h3>📊 Praćenje FIRE plana</h3>
+                <p style="font-size: 0.82rem; color: var(--c-text-dim); margin-bottom: 14px;">
+                    Pratite svoj mjesečni napredak prema FIRE cilju. Podaci se automatski spremaju u preglednik.
+                </p>
+
+                <div class="tracker-stats" id="trackerStats">
+                    <div class="tracker-stat-card">
+                        <div class="tracker-stat-value neutral" id="trackerTarget">-- €</div>
+                        <div class="tracker-stat-label">Ciljani kapital</div>
+                    </div>
+                    <div class="tracker-stat-card">
+                        <div class="tracker-stat-value neutral" id="trackerActual">-- €</div>
+                        <div class="tracker-stat-label">Stvarni kapital</div>
+                    </div>
+                    <div class="tracker-stat-card">
+                        <div class="tracker-stat-value" id="trackerDeviation">-- €</div>
+                        <div class="tracker-stat-label">Odstupanje od plana</div>
+                    </div>
+                    <div class="tracker-stat-card">
+                        <div class="tracker-stat-value" id="trackerProgress">--%</div>
+                        <div class="tracker-stat-label">Napredak</div>
+                    </div>
+                    <div class="tracker-stat-card">
+                        <div class="tracker-stat-value" id="trackerMonthsAhead">--</div>
+                        <div class="tracker-stat-label">Mjeseci ispred/iza</div>
+                    </div>
+                    <div class="tracker-stat-card">
+                        <div class="tracker-stat-value neutral" id="trackerProjectedDate">--</div>
+                        <div class="tracker-stat-label">Projicirani FIRE datum</div>
+                    </div>
+                </div>
+
+                <div class="card" style="margin-top: 14px;">
+                    <div class="card-header">
+                        <div class="card-icon tracker">📝</div>
+                        <h2>Unos mjesečne štednje</h2>
+                    </div>
+                    <div class="tracker-input-row">
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label>Mjesec</label>
+                            <input type="month" id="entryMonth">
+                        </div>
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label>Ušteđevina (€)</label>
+                            <input type="number" id="entryAmount" placeholder="npr. 400">
+                        </div>
+                        <button class="btn btn-success" style="width: auto; margin-top: 0;" onclick="addEntry()">➕ Dodaj</button>
+                    </div>
+                    <div class="form-group" style="margin-top: 10px;">
+                        <label>Trenutna vrijednost portfolija (opcionalno, za točniji prikaz)</label>
+                        <input type="number" id="currentPortfolioValue" placeholder="Ako različito od izračunatog">
+                    </div>
+                    <button class="btn btn-secondary" onclick="updateTracker()">🔄 Ažuriraj statistiku</button>
+                </div>
+
+                <div class="card" style="margin-top: 14px;">
+                    <div class="card-header">
+                        <div class="card-icon tracker">📈</div>
+                        <h2>Graf napretka</h2>
+                    </div>
+                    <div class="chart-wrapper" style="height: 300px;">
+                        <canvas id="trackerChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="card" style="margin-top: 14px;">
+                    <div class="card-header">
+                        <div class="card-icon tracker">📋</div>
+                        <h2>Povijest unosa</h2>
+                    </div>
+                    <div id="entriesTable"></div>
+                    
+                    <div class="export-section">
+                        <h4>💾 Spremi / Učitaj podatke</h4>
+                        <p style="font-size: 0.78rem; color: var(--c-text-dim); margin-bottom: 10px;">
+                            Izvezite sve podatke za sigurnosnu kopiju ili prijenos na drugi uređaj.
+                        </p>
+                        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                            <button class="btn btn-primary" style="flex: 1; min-width: 140px;" onclick="exportAllData()">📤 Izvezi</button>
+                            <label class="btn btn-secondary" style="flex: 1; min-width: 140px; cursor: pointer; text-align: center;">
+                                📥 Uvezi
+                                <input type="file" accept=".json" onchange="importAllData(event)" style="display: none;">
+                            </label>
+                        </div>
+                        <div id="importStatus" style="margin-top: 8px; font-size: 0.78rem; display: none;"></div>
+                    </div>
+                    
+                    <button class="btn btn-danger" style="margin-top: 14px;" onclick="clearAllEntries()">🗑️ Obriši sve unose</button>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <p>FIRE Kalkulator RH v3 | <a href="https://mojamirovina.hr" target="_blank">mojamirovina.hr</a></p>
+        </footer>
+    </div>
+
+    <script>
+        // ============ GLOBALS ============
+        let mainChart = null, incomeChart = null, drawdownChart = null, mcChart = null, trackerChart = null;
+        let mcResults = null;
+        let lastCalculation = null;
+
+        // ============ CHART.JS DARK THEME ============
+        Chart.defaults.color = '#8b92a5';
+        Chart.defaults.borderColor = '#2a3040';
+        Chart.defaults.backgroundColor = '#181b24';
+
+        // ============ TAB SWITCHING ============
+        function switchMainTab(event, tabId) {
+            document.querySelectorAll('.main-tab-content').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.main-tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            event.target.classList.add('active');
+            if (tabId === 'tracker-tab') updateTracker();
+        }
+
+        function switchTab(event, tabName) {
+            event.stopPropagation();
+            const container = event.target.closest('.tab-container');
+            container.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            container.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(tabName + '-tab').classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        function selectScenario(scenario, event) {
+            document.getElementById('activeScenario').value = scenario;
+            // Update scenario selector buttons
+            document.querySelectorAll('[id^="scenarioBtn_"]').forEach(b => b.classList.remove('active'));
+            document.getElementById('scenarioBtn_' + scenario).classList.add('active');
+            // Update label
+            const labels = { umanjeni: 'Umanjeni', realni: 'Realni', uvećani: 'Uvećani' };
+            document.getElementById('activeScenarioLabel').innerHTML = `▶ Scenarij za izračun: <strong>${labels[scenario]}</strong>`;
+            // Also switch the input tab to match
+            const tabContainer = document.querySelector('.tab-container');
+            tabContainer.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            tabContainer.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(scenario + '-tab').classList.add('active');
+            // Find matching tab button
+            tabContainer.querySelectorAll('.tab-btn').forEach(b => {
+                if (b.textContent.includes(labels[scenario]) || b.textContent.includes(scenario)) b.classList.add('active');
+            });
+            autoSaveInputs();
+        }
+
+        function getActiveScenario() {
+            return document.getElementById('activeScenario').value || 'umanjeni';
+        }
+
+        // ============ FORMATTING ============
+        function formatNumber(num, decimals = 0) {
+            return new Intl.NumberFormat('hr-HR', {
+                minimumFractionDigits: decimals,
+                maximumFractionDigits: decimals
+            }).format(num);
+        }
+
+        function formatCurrency(num) {
+            if (Math.abs(num) >= 1000000) return (num / 1000000).toFixed(1) + 'M €';
+            if (Math.abs(num) >= 10000) return (num / 1000).toFixed(0) + 'k €';
+            if (Math.abs(num) >= 1000) return (num / 1000).toFixed(1) + 'k €';
+            return formatNumber(num) + ' €';
+        }
+
+        // ============ INPUT VALIDATION ============
+        function validateInputs() {
+            const errors = [];
+            const currentAge = parseInt(document.getElementById('currentAge').value);
+            const stopWorkAge = parseInt(document.getElementById('stopWorkAge').value);
+            const pensionAge = parseInt(document.getElementById('pensionAge').value);
+            const lifeExpectancy = parseInt(document.getElementById('lifeExpectancy').value);
+            const netSalary = parseFloat(document.getElementById('netSalary').value);
+            const expensesWorking = parseFloat(document.getElementById('expensesWorking').value);
+
+            if (currentAge >= stopWorkAge) errors.push('Dob prestanka rada mora biti veća od trenutne dobi.');
+            if (stopWorkAge > pensionAge) errors.push('Dob prestanka rada ne smije biti veća od dobi umirovljenja. Postavite ih jednako ako planirate raditi do mirovine.');
+            if (pensionAge >= lifeExpectancy) errors.push('Očekivani životni vijek mora biti veći od dobi umirovljenja.');
+            if (netSalary <= 0) errors.push('Mjesečna neto plaća mora biti pozitivna.');
+            if (expensesWorking >= netSalary) errors.push('Troškovi dok radite su veći od plaće — nema prostora za štednju.');
+            if (expensesWorking < 0) errors.push('Troškovi ne mogu biti negativni.');
+
+            const container = document.getElementById('validationErrors');
+            if (errors.length > 0) {
+                container.innerHTML = errors.map(e => `<div class="validation-error">⚠️ ${e}</div>`).join('');
+                return false;
+            }
+            container.innerHTML = '';
+            return true;
+        }
+
+        // ============ III. STUP FUNCTIONS ============
+        function togglePillar3Options() {
+            const checkbox = document.getElementById('earlyPillar3Payout');
+            const options = document.getElementById('pillar3Options');
+            options.style.display = checkbox.checked ? 'block' : 'none';
+            if (checkbox.checked) calcPillar3GapPayout();
+        }
+
+        function autoCalcPillar3() {
+            const comb12 = parseFloat(document.getElementById('comb12_realni').value) || 0;
+            const comb123 = parseFloat(document.getElementById('comb123_realni').value) || 0;
+            const pillar3Amount = Math.max(0, comb123 - comb12);
+            document.getElementById('pillar3MonthlyPayout').value = pillar3Amount;
+            return pillar3Amount;
+        }
+
+        function calcPillar3GapPayout() {
+            const currentAge = parseInt(document.getElementById('currentAge').value) || 35;
+            const stopWorkAge = parseInt(document.getElementById('stopWorkAge').value) || 55;
+            const pensionAge = parseInt(document.getElementById('pensionAge').value) || 65;
+            const inflation = parseFloat(document.getElementById('inflation').value) / 100 || 0.025;
+            
+            const pillar3Balance = parseFloat(document.getElementById('pillar3Balance').value) || 0;
+            const pillar3Return = parseFloat(document.getElementById('pillar3Return').value) / 100 || 0.05;
+            const pillar3MonthlyContrib = parseFloat(document.getElementById('pillar3MonthlyContrib').value) || 0;
+            const payoutType = document.getElementById('pillar3PayoutType').value;
+            
+            const yearsWorking = Math.max(0, stopWorkAge - currentAge);
+            const gapYears = Math.max(0, pensionAge - stopWorkAge);
+            
+            const gapInfo = document.getElementById('pillar3GapInfo');
+            const gapDetails = document.getElementById('pillar3GapDetails');
+            const gapPayoutDisplay = document.getElementById('pillar3GapPayout');
+            
+            if (pillar3Balance <= 0 && pillar3MonthlyContrib <= 0) {
+                gapInfo.style.display = 'none';
+                gapPayoutDisplay.textContent = '-- €';
+                return 0;
+            }
+            
+            // FIX: Project III. pillar balance with monthly contributions
+            let futureBalance = pillar3Balance;
+            const monthlyP3Return = pillar3Return / 12;
+            for (let m = 0; m < yearsWorking * 12; m++) {
+                futureBalance = futureBalance * (1 + monthlyP3Return) + pillar3MonthlyContrib;
+            }
+            
+            // FIX: Use real return consistently for annuity calculation
+            const realReturn = (1 + pillar3Return) / (1 + inflation) - 1;
+            const monthlyRealReturn = realReturn / 12;
+            
+            // Convert future nominal balance to real terms
+            const inflationFactor = Math.pow(1 + inflation, yearsWorking);
+            const futureBalanceReal = futureBalance / inflationFactor;
+            
+            let monthlyPayout = 0;
+            let explanation = '';
+            
+            if (payoutType === 'temporary' && gapYears > 0) {
+                const n = gapYears * 12;
+                if (monthlyRealReturn > 0.0001) {
+                    const annuityFactor = (Math.pow(1 + monthlyRealReturn, n) - 1) / (monthlyRealReturn * Math.pow(1 + monthlyRealReturn, n));
+                    monthlyPayout = futureBalanceReal / annuityFactor;
+                } else {
+                    monthlyPayout = futureBalanceReal / n;
+                }
+                
+                explanation = `
+                    <strong>Stanje III. stupa pri prestanku rada (nominalno):</strong> ${formatCurrency(futureBalance)}<br>
+                    <strong>Stanje u realnim eurima:</strong> ${formatCurrency(futureBalanceReal)}<br>
+                    <strong>Gap period:</strong> ${gapYears} godina (${n} mjeseci)<br>
+                    <strong>Realni prinos:</strong> ${(realReturn * 100).toFixed(1)}%<br>
+                    <strong>Mjesečna isplata (realni €):</strong> ${formatCurrency(monthlyPayout)}<br>
+                    <em style="color: var(--c-green);">✓ Kapital se u potpunosti troši tijekom Gap perioda</em>
+                `;
+            } else {
+                const withdrawalRate = 0.04;
+                monthlyPayout = futureBalanceReal * withdrawalRate / 12;
+                
+                explanation = `
+                    <strong>Stanje pri prestanku rada (nominalno):</strong> ${formatCurrency(futureBalance)}<br>
+                    <strong>Stanje u realnim eurima:</strong> ${formatCurrency(futureBalanceReal)}<br>
+                    <strong>Način:</strong> Doživotna renta (4% pravilo)<br>
+                    <strong>Mjesečna isplata (realni €):</strong> ${formatCurrency(monthlyPayout)}<br>
+                    <em style="color: var(--c-yellow);">⚠️ Kapital treba trajati doživotno — niži mjesečni iznos</em>
+                `;
+            }
+            
+            gapInfo.style.display = 'block';
+            gapDetails.innerHTML = explanation;
+            gapPayoutDisplay.textContent = formatCurrency(monthlyPayout);
+            document.getElementById('pillar3MonthlyPayout').value = Math.round(monthlyPayout);
+            
+            return monthlyPayout;
+        }
+
+        ['currentAge', 'stopWorkAge', 'pensionAge', 'inflation', 'pillar3Balance', 'pillar3Return', 'pillar3MonthlyContrib', 'pillar3PayoutType'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) {
+                el.addEventListener('input', () => {
+                    if (document.getElementById('earlyPillar3Payout').checked) calcPillar3GapPayout();
+                });
+            }
+        });
+
+        // ============ TIMELINE & SAVINGS RATE ============
+        function updateTimelineAndSavings() {
+            const currentAge = parseInt(document.getElementById('currentAge').value) || 35;
+            const stopWorkAge = parseInt(document.getElementById('stopWorkAge').value) || 55;
+            const pensionAge = parseInt(document.getElementById('pensionAge').value) || 65;
+            const gapYears = Math.max(0, pensionAge - stopWorkAge);
+
+            const tv = document.getElementById('timelineVisual');
+            tv.innerHTML = `
+                <div class="timeline-point current"><strong>${currentAge}</strong><br>Sad</div>
+                <span class="timeline-arrow">→</span>
+                <div class="timeline-point working"><strong>${stopWorkAge}</strong><br>FIRE</div>
+                <span class="timeline-arrow">→</span>
+                <div class="timeline-point ${gapYears > 0 ? 'gap' : 'pension'}"><strong>${gapYears > 0 ? gapYears + 'g' : '-'}</strong><br>${gapYears > 0 ? 'Gap' : '-'}</div>
+                <span class="timeline-arrow">→</span>
+                <div class="timeline-point pension"><strong>${pensionAge}</strong><br>Mirovina</div>
+            `;
+
+            const gapInfo = document.getElementById('gapInfo');
+            gapInfo.innerHTML = stopWorkAge >= pensionAge 
+                ? `<div class="gap-info">✅ FIRE = Mirovina (nema gap perioda)</div>`
+                : `<div class="gap-info">⏳ Gap: ${gapYears} god. — živite od portfolija</div>`;
+
+            const netSalary = parseFloat(document.getElementById('netSalary').value) || 0;
+            const expensesWorking = parseFloat(document.getElementById('expensesWorking').value) || 0;
+            const savingsRate = netSalary > 0 ? ((netSalary - expensesWorking) / netSalary * 100) : 0;
+            document.getElementById('savingsRateDisplay').textContent = Math.max(0, savingsRate).toFixed(1) + '%';
+        }
+
+        ['currentAge', 'stopWorkAge', 'pensionAge', 'netSalary', 'expensesWorking'].forEach(id => {
+            document.getElementById(id).addEventListener('input', updateTimelineAndSavings);
+        });
+        updateTimelineAndSavings();
+
+        document.getElementById('entryMonth').value = new Date().toISOString().slice(0, 7);
+
+        // ============ RANDOM NORMAL ============
+        function randomNormal(mean, stdDev) {
+            let u = 0, v = 0;
+            while (u === 0) u = Math.random();
+            while (v === 0) v = Math.random();
+            return Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v) * stdDev + mean;
+        }
+
+        // ============ MONTE CARLO ============
+        // FIX: Monthly random returns instead of yearly (captures intra-year volatility correctly)
+        function runMonteCarlo(currentSavings, monthlySavings, yearsWorking, gapYears, retirementYears, 
+                               expectedReturn, volatility, inflation, expensesGap, expensesRetirement, withdrawalRate, numSimulations) {
+            
+            const allPaths = [];
+            const endValues = [];
+            let successCount = 0;
+
+            // Monthly parameters (continuous compounding approximation)
+            const monthlyMean = (expectedReturn - inflation) / 100 / 12;
+            const monthlyVol = volatility / 100 / Math.sqrt(12);
+
+            for (let sim = 0; sim < numSimulations; sim++) {
+                let balance = currentSavings;
+                const path = [balance];
+                let success = true;
+
+                // Accumulation phase
+                for (let y = 0; y < yearsWorking; y++) {
+                    for (let m = 0; m < 12; m++) {
+                        const monthReturn = randomNormal(monthlyMean, monthlyVol);
+                        balance = balance * (1 + monthReturn) + monthlySavings;
+                    }
+                    path.push(balance);
+                }
+
+                // Gap phase
+                for (let y = 0; y < gapYears; y++) {
+                    for (let m = 0; m < 12; m++) {
+                        const monthReturn = randomNormal(monthlyMean, monthlyVol);
+                        balance = balance * (1 + monthReturn) - expensesGap;
+                        if (balance < 0) { balance = 0; success = false; }
+                    }
+                    path.push(balance);
+                }
+
+                // Retirement phase
+                // FIX: Consistent withdrawal — use fixed real withdrawal amount (not dynamic % of balance)
+                for (let y = 0; y < retirementYears; y++) {
+                    for (let m = 0; m < 12; m++) {
+                        const monthReturn = randomNormal(monthlyMean, monthlyVol);
+                        balance = balance * (1 + monthReturn) - expensesRetirement;
+                        if (balance < 0) { balance = 0; success = false; }
+                    }
+                    path.push(balance);
+                }
+
+                allPaths.push(path);
+                endValues.push(balance);
+                if (success && balance > 0) successCount++;
+            }
+
+            const sorted = [...endValues].sort((a, b) => a - b);
+            const n = numSimulations;
+            
+            return {
+                paths: allPaths,
+                endValues,
+                successRate: (successCount / numSimulations * 100),
+                medianEnd: sorted[Math.floor(n / 2)],
+                bestCase: Math.max(...endValues),
+                worstCase: Math.min(...endValues),
+                percentiles: {
+                    p10: sorted[Math.floor(n * 0.1)],
+                    p25: sorted[Math.floor(n * 0.25)],
+                    p50: sorted[Math.floor(n * 0.5)],
+                    p75: sorted[Math.floor(n * 0.75)],
+                    p90: sorted[Math.floor(n * 0.9)]
+                }
+            };
+        }
+
+        // ============ PENSION HELPERS ============
+        function getPensionTotals(scenario) {
+            return {
+                only1: parseFloat(document.getElementById(`only1_${scenario}`).value) || 0,
+                comb12: parseFloat(document.getElementById(`comb12_${scenario}`).value) || 0,
+                comb123: parseFloat(document.getElementById(`comb123_${scenario}`).value) || 0
+            };
+        }
+
+        function createScenarioColumn(title, totals, fireIncome = 0, usedOption = 'comb123', isActive = false) {
+            const activeStyle = isActive ? 'border-color: var(--c-accent); box-shadow: 0 0 0 1px var(--c-accent);' : '';
+            return `
+                <div class="scenario-column" style="${activeStyle}">
+                    <div class="scenario-title">${title} ${isActive ? '<span style="font-size: 0.7rem; background: var(--c-accent); color: white; padding: 2px 6px; border-radius: 4px; margin-left: 4px;">AKTIVNO</span>' : ''}</div>
+                    <div class="pension-option ${usedOption === 'only1' ? 'selected' : ''}">
+                        <div class="pension-option-label">Samo I. stup</div>
+                        <div class="pension-option-value">
+                            ${formatNumber(totals.only1)} €/mj
+                            ${usedOption === 'only1' && isActive ? '<span class="best-option-badge">KORISTI</span>' : ''}
+                        </div>
+                    </div>
+                    <div class="pension-option ${usedOption === 'comb12' ? 'selected' : ''}">
+                        <div class="pension-option-label">Komb. I. + II. stup</div>
+                        <div class="pension-option-value">
+                            ${formatNumber(totals.comb12)} €/mj
+                            ${usedOption === 'comb12' && isActive ? '<span class="best-option-badge">KORISTI</span>' : ''}
+                        </div>
+                    </div>
+                    <div class="pension-option ${usedOption === 'comb123' ? 'selected' : ''}">
+                        <div class="pension-option-label">Komb. I. + II. + III. stup</div>
+                        <div class="pension-option-value">
+                            ${formatNumber(totals.comb123)} €/mj
+                            ${usedOption === 'comb123' && isActive ? '<span class="best-option-badge">KORISTI</span>' : ''}
+                        </div>
+                    </div>
+                    ${usedOption === 'comb12' && isActive ? `
+                    <div style="margin-top: 6px; font-size: 0.72rem; color: var(--c-yellow); padding: 6px 8px; background: var(--c-yellow-dim); border-radius: 6px;">
+                        ⚠️ III. stup se isplaćuje ranije (gap) — mirovina samo I.+II.
+                    </div>
+                    ` : ''}
+                    ${fireIncome > 0 && isActive ? `
+                    <div style="margin-top: 10px; padding: 10px; background: var(--c-green-dim); border-radius: 8px;">
+                        <div style="font-size: 0.78rem; color: var(--c-green);">🔥 + Portfolio prihod</div>
+                        <div style="font-size: 1.1rem; font-weight: 700; color: var(--c-green); font-family: 'DM Mono', monospace;">${formatNumber(Math.round(totals[usedOption] + fireIncome))} €/mj</div>
+                    </div>
+                    ` : ''}
+                </div>
+            `;
+        }
+
+        // ============ PV of Annuity Helper ============
+        // FIX: Calculate present value of gap costs accounting for portfolio returns
+        function pvAnnuity(monthlyAmount, monthlyRate, months) {
+            if (months <= 0 || monthlyAmount <= 0) return 0;
+            if (Math.abs(monthlyRate) < 0.00001) return monthlyAmount * months;
+            return monthlyAmount * (1 - Math.pow(1 + monthlyRate, -months)) / monthlyRate;
+        }
+
+        // ============ MAIN CALCULATION ============
+        function calculateAll() {
+            if (!validateInputs()) {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+                return;
+            }
+
+            const currentAge = parseInt(document.getElementById('currentAge').value);
+            const stopWorkAge = parseInt(document.getElementById('stopWorkAge').value);
+            const pensionAge = parseInt(document.getElementById('pensionAge').value);
+            const lifeExpectancy = parseInt(document.getElementById('lifeExpectancy').value);
+
+            const netSalary = parseFloat(document.getElementById('netSalary').value) || 0;
+            const expensesWorking = parseFloat(document.getElementById('expensesWorking').value) || 0;
+            const expensesGap = parseFloat(document.getElementById('expensesGap').value) || 0;
+            const expensesRetirement = parseFloat(document.getElementById('expensesRetirement').value) || 0;
+            const monthlySavings = netSalary - expensesWorking;
+
+            const currentSavings = parseFloat(document.getElementById('currentSavings').value) || 0;
+            const expectedReturn = parseFloat(document.getElementById('expectedReturn').value) / 100 || 0.07;
+            const volatility = parseFloat(document.getElementById('volatility').value) || 15;
+            const withdrawalRate = parseFloat(document.getElementById('withdrawalRate').value) || 0.04;
+            const inflation = parseFloat(document.getElementById('inflation').value) / 100 || 0.025;
+            const numSimulations = parseInt(document.getElementById('mcSimulations').value) || 500;
+
+            // III. stup
+            const earlyPillar3 = document.getElementById('earlyPillar3Payout').checked;
+            const pillar3MonthlyPayout = earlyPillar3 ? (parseFloat(document.getElementById('pillar3MonthlyPayout').value) || 0) : 0;
+            const pillar3PayoutType = document.getElementById('pillar3PayoutType').value;
+
+            // Pension amounts - all three scenarios loaded for display
+            const umanjeni = getPensionTotals('umanjeni');
+            const realni = getPensionTotals('realni');
+            const uvećani = getPensionTotals('uvećani');
+
+            // Active scenario for calculation
+            const activeScenario = getActiveScenario();
+            const active = getPensionTotals(activeScenario);
+
+            let pensionFrom12 = active.comb12;
+            let pensionFrom3 = pillar3MonthlyPayout;
+            let pensionForCalculation, pensionForGap = 0;
+            
+            if (earlyPillar3) {
+                pensionForGap = pillar3MonthlyPayout;
+                pensionForCalculation = pillar3PayoutType === 'lifetime' ? (pensionFrom12 + pensionFrom3) : pensionFrom12;
+            } else {
+                pensionForCalculation = active.comb123;
+            }
+
+            const realReturn = expectedReturn - inflation;
+            const monthlyRealReturn = realReturn / 12;
+
+            const yearsWorking = Math.max(0, stopWorkAge - currentAge);
+            const gapYears = Math.max(0, pensionAge - stopWorkAge);
+            const retirementYears = Math.max(0, lifeExpectancy - pensionAge);
+
+            // FIX: Gap cost = Present Value of annuity at the start of gap, properly discounted
+            const netGapExpenses = Math.max(0, expensesGap - pensionForGap);
+            const gapTotalCostPV = pvAnnuity(netGapExpenses, monthlyRealReturn, gapYears * 12);
+
+            // FIRE capital needed for retirement phase
+            const fireIncomeNeeded = Math.max(0, expensesRetirement - pensionForCalculation);
+            const fireCapitalNeeded = fireIncomeNeeded > 0 ? fireIncomeNeeded * 12 / withdrawalRate : 0;
+            
+            // FIX: Total needed = PV of gap annuity + capital that must remain at end of gap
+            // We need capitalAtStartOfGap >= gapCostsPV + PV(fireCapitalNeeded at end of gap)
+            const pvFireCapitalAtGapStart = fireCapitalNeeded / Math.pow(1 + realReturn, gapYears);
+            const totalCapitalNeeded = gapTotalCostPV + pvFireCapitalAtGapStart;
+
+            // Project capital to stop work age
+            let capitalAtStopWork = currentSavings;
+            for (let m = 0; m < yearsWorking * 12; m++) {
+                capitalAtStopWork = capitalAtStopWork * (1 + monthlyRealReturn) + monthlySavings;
+            }
+
+            // Simulate gap drawdown
+            let capitalAtPension = capitalAtStopWork;
+            for (let m = 0; m < gapYears * 12; m++) {
+                capitalAtPension = capitalAtPension * (1 + monthlyRealReturn) - netGapExpenses;
+            }
+
+            // FIX: Progress = projected capital at stop work / needed capital (not current savings / target)
+            const progress = totalCapitalNeeded > 0 ? Math.min(100, (capitalAtStopWork / totalCapitalNeeded) * 100) : 100;
+
+            // Store for tracker
+            lastCalculation = {
+                targetCapital: totalCapitalNeeded,
+                currentSavings,
+                monthlySavings,
+                yearsWorking,
+                expectedReturn: expectedReturn * 100,
+                inflation: inflation * 100,
+                stopWorkAge,
+                currentAge,
+                pillar3MonthlyPayout,
+                earlyPillar3
+            };
+            saveLastCalculation();
+
+            // Monte Carlo
+            mcResults = runMonteCarlo(
+                currentSavings, monthlySavings, yearsWorking, gapYears, retirementYears,
+                expectedReturn * 100, volatility, inflation * 100, netGapExpenses,
+                fireIncomeNeeded, withdrawalRate, numSimulations
+            );
+
+            // Update UI
+            document.getElementById('resultsSection').classList.add('active');
+            document.getElementById('mcSimCount').textContent = numSimulations;
+
+            // Scenarios
+            // Determine which pension option is used in calculation
+            const usedPensionOption = (earlyPillar3 && pillar3PayoutType === 'temporary') ? 'comb12' : 'comb123';
+
+            const fireIncomeFromPortfolio = Math.max(0, capitalAtPension) * withdrawalRate / 12;
+            document.getElementById('scenariosRow').innerHTML = 
+                createScenarioColumn('📉 Umanjeni', umanjeni, fireIncomeFromPortfolio, usedPensionOption, activeScenario === 'umanjeni') +
+                createScenarioColumn('📊 Realni', realni, fireIncomeFromPortfolio, usedPensionOption, activeScenario === 'realni') +
+                createScenarioColumn('📈 Uvećani', uvećani, fireIncomeFromPortfolio, usedPensionOption, activeScenario === 'uvećani');
+
+            // Nominal values
+            const infFactorStopWork = Math.pow(1 + inflation, yearsWorking);
+            const infFactorPension = Math.pow(1 + inflation, yearsWorking + gapYears);
+            
+            const nomCapitalNeeded = totalCapitalNeeded * infFactorStopWork;
+            const nomCapitalAtStopWork = capitalAtStopWork * infFactorStopWork;
+            const nomCapitalAtPension = Math.max(0, capitalAtPension) * infFactorPension;
+            const nomGapCost = gapTotalCostPV * infFactorStopWork;
+            const nomRetirementIncome = (pensionForCalculation + fireIncomeNeeded) * infFactorPension;
+
+            // FIRE Results
+            document.getElementById('fireCapitalNeeded').textContent = formatCurrency(totalCapitalNeeded);
+            document.getElementById('capitalAtStopWork').textContent = formatCurrency(capitalAtStopWork);
+            document.getElementById('fireProgress').textContent = progress.toFixed(1) + '%';
+            document.getElementById('fireProgressBar').style.width = Math.min(100, progress) + '%';
+            document.getElementById('fireProgressBar').className = 'progress-bar' + (progress >= 100 ? ' success' : '');
+            document.getElementById('capitalAtPension').textContent = formatCurrency(Math.max(0, capitalAtPension));
+            document.getElementById('gapTotalCost').textContent = formatCurrency(gapTotalCostPV);
+
+            document.getElementById('fireCapitalNeededNominal').textContent = 'Nominalno: ' + formatCurrency(nomCapitalNeeded);
+            document.getElementById('capitalAtStopWorkNominal').textContent = 'Nominalno: ' + formatCurrency(nomCapitalAtStopWork);
+            document.getElementById('capitalAtPensionNominal').textContent = 'Nominalno: ' + formatCurrency(nomCapitalAtPension);
+            document.getElementById('gapTotalCostNominal').textContent = 'Nominalno: ' + formatCurrency(nomGapCost);
+
+            // Surplus capital at pension
+            const surplusAtPension = Math.max(0, capitalAtPension) - fireCapitalNeeded;
+            const surplusEl = document.getElementById('surplusCapital');
+            if (capitalAtPension > 0) {
+                surplusEl.textContent = (surplusAtPension >= 0 ? '+' : '') + formatCurrency(surplusAtPension);
+                surplusEl.className = 'result-value ' + (surplusAtPension >= 0 ? 'success' : 'warning');
+                document.getElementById('surplusCapitalSub').textContent = surplusAtPension >= 0 
+                    ? 'Iznad potrebnog za FIRE' 
+                    : 'Ispod potrebnog — portfolio se troši';
+            } else {
+                surplusEl.textContent = '0 €';
+                surplusEl.className = 'result-value warning';
+                document.getElementById('surplusCapitalSub').textContent = 'Portfolio potrošen u gapu';
+            }
+
+            // Retirement Income Breakdown
+            const portfolioAtPensionSafe = Math.max(0, capitalAtPension);
+            const portfolioMonthlyIncome = portfolioAtPensionSafe * withdrawalRate / 12;
+            const totalMonthlyRetirement = pensionForCalculation + portfolioMonthlyIncome;
+            
+            document.getElementById('retIncomePension').textContent = formatNumber(pensionForCalculation) + ' €/mj';
+            // Dynamic label: show which pillars contribute to pension
+            if (earlyPillar3 && pillar3PayoutType === 'temporary') {
+                document.getElementById('retIncomePensionSub').textContent = 'Samo I. + II. stup (III. potrošen u gapu)';
+            } else if (earlyPillar3 && pillar3PayoutType === 'lifetime') {
+                document.getElementById('retIncomePensionSub').textContent = 'I. + II. stup + III. stup (doživotno)';
+            } else {
+                document.getElementById('retIncomePensionSub').textContent = 'I. + II. + III. stup (comb123)';
+            }
+            document.getElementById('retIncomePortfolio').textContent = formatNumber(Math.round(portfolioMonthlyIncome)) + ' €/mj';
+            document.getElementById('retIncomePortfolioSub').textContent = formatCurrency(portfolioAtPensionSafe) + ' × ' + (withdrawalRate * 100) + '% / 12';
+            document.getElementById('totalRetirementIncome').textContent = formatNumber(Math.round(totalMonthlyRetirement)) + ' €/mj';
+            document.getElementById('totalRetirementIncomeNominal').textContent = 'Nominalno: ' + formatNumber(Math.round(totalMonthlyRetirement * infFactorPension)) + ' €/mj';
+
+            // Explanation Box
+            const explBox = document.getElementById('fireExplanationBox');
+            const pensionCoversExpenses = pensionForCalculation >= expensesRetirement;
+            const hasGap = gapYears > 0;
+            let explanationParts = [];
+
+            if (pensionCoversExpenses) {
+                explanationParts.push(`<strong>Mirovina pokriva troškove:</strong> Vaša mirovina od ${formatNumber(pensionForCalculation)} €/mj pokriva mjesečne troškove od ${formatNumber(expensesRetirement)} €/mj, pa za mirovinu ne trebate dodatni kapital iz portfolija.`);
+            } else {
+                explanationParts.push(`<strong>Manjak mirovine:</strong> Troškovi u mirovini (${formatNumber(expensesRetirement)} €/mj) su veći od mirovine (${formatNumber(pensionForCalculation)} €/mj), pa trebate ${formatNumber(fireIncomeNeeded)} €/mj iz portfolija, što zahtijeva ${formatCurrency(fireCapitalNeeded)} kapitala.`);
+            }
+
+            if (hasGap) {
+                explanationParts.push(`<strong>Gap period (${gapYears} g.):</strong> Neto troškovi od ${formatNumber(netGapExpenses)} €/mj${earlyPillar3 ? ' (nakon III. stupa)' : ''} zahtijevaju ${formatCurrency(gapTotalCostPV)} (sadašnja vrijednost).`);
+            }
+
+            if (portfolioAtPensionSafe > fireCapitalNeeded && portfolioMonthlyIncome > 0) {
+                explanationParts.push(`<strong>Višak portfolija:</strong> Na umirovljenju vam ostaje ${formatCurrency(portfolioAtPensionSafe)}, što uz ${(withdrawalRate*100)}% povlačenja daje dodatnih ${formatNumber(Math.round(portfolioMonthlyIncome))} €/mj — ukupno ${formatNumber(Math.round(totalMonthlyRetirement))} €/mj.`);
+            }
+
+            if (explanationParts.length > 0) {
+                explBox.innerHTML = `
+                    <div class="info-box" style="margin: 12px 0; border-color: rgba(74,142,255,0.3);">
+                        <div style="font-size: 0.82rem; line-height: 1.7; color: var(--c-text-dim);">
+                            ${explanationParts.map(p => `<div style="margin-bottom: 6px;">📌 ${p}</div>`).join('')}
+                        </div>
+                    </div>
+                `;
+            } else {
+                explBox.innerHTML = '';
+            }
+
+            // Status box
+            const statusBox = document.getElementById('fireStatusBox');
+            let pillar3InfoHtml = '';
+            if (earlyPillar3 && pillar3MonthlyPayout > 0) {
+                pillar3InfoHtml = `
+                    <div style="margin-top: 10px; padding: 10px; background: var(--c-yellow-dim); border-radius: 8px; font-size: 0.82rem; color: var(--c-yellow);">
+                        <strong>🎯 III. stup (rana isplata):</strong><br>
+                        • Gap (${gapYears}g): +${formatNumber(pillar3MonthlyPayout)} €/mj<br>
+                        • Neto troškovi u Gap: ${formatNumber(netGapExpenses)} €/mj (umjesto ${formatNumber(expensesGap)} €/mj)<br>
+                        • U mirovini: ${pillar3PayoutType === 'lifetime' ? formatNumber(pensionFrom3) + ' €/mj (doživotno)' : '0 €/mj (renta istekla)'}
+                    </div>`;
+            }
+            
+            if (capitalAtStopWork >= totalCapitalNeeded) {
+                const surplus = capitalAtStopWork - totalCapitalNeeded;
+                statusBox.innerHTML = `
+                    <div class="success-box">
+                        <h4>✅ FIRE je moguć!</h4>
+                        <p>Projekcija pokriva potreban kapital s viškom od ${formatCurrency(surplus)} (realni). Prestanak rada s ${stopWorkAge} g.</p>
+                        ${pillar3InfoHtml}
+                    </div>`;
+            } else {
+                const shortfall = totalCapitalNeeded - capitalAtStopWork;
+                const extraMonthlySavingsNeeded = shortfall / (yearsWorking * 12);
+                statusBox.innerHTML = `
+                    <div class="warning-box">
+                        <h4>⚠️ Nedostaje ${formatCurrency(shortfall)} (realni)</h4>
+                        <p>Povećajte štednju za ~${formatNumber(extraMonthlySavingsNeeded)} €/mj ili odgodite prestanak rada.</p>
+                        ${pillar3InfoHtml}
+                    </div>`;
+            }
+
+            // Monte Carlo display
+            const totalYearsMC = yearsWorking + gapYears + retirementYears;
+            const infFactorEnd = Math.pow(1 + inflation, totalYearsMC);
+            
+            const successRate = mcResults.successRate;
+            const mcSuccessEl = document.getElementById('mcSuccessRate');
+            mcSuccessEl.textContent = successRate.toFixed(1) + '%';
+            mcSuccessEl.className = 'mc-stat-value ' + (successRate >= 80 ? 'high' : successRate >= 50 ? 'medium' : 'low');
+
+            document.getElementById('mcMedianEnd').textContent = formatCurrency(mcResults.medianEnd);
+            document.getElementById('mcMedianEndNominal').textContent = 'Nominalno: ' + formatCurrency(mcResults.medianEnd * infFactorEnd);
+            document.getElementById('mcBestCase').textContent = formatCurrency(mcResults.bestCase);
+            document.getElementById('mcBestCaseNominal').textContent = 'Nominalno: ' + formatCurrency(mcResults.bestCase * infFactorEnd);
+            document.getElementById('mcWorstCase').textContent = formatCurrency(mcResults.worstCase);
+            document.getElementById('mcWorstCaseNominal').textContent = 'Nominalno: ' + formatCurrency(mcResults.worstCase * infFactorEnd);
+
+            // Percentiles
+            ['p10','p25','p50','p75','p90'].forEach(p => {
+                const val = mcResults.percentiles[p];
+                const nom = val * infFactorEnd;
+                document.getElementById(p).textContent = formatCurrency(val) + ' / ' + formatCurrency(nom);
+            });
+
+            // Charts
+            createMainChart(currentSavings, monthlySavings, yearsWorking, gapYears, retirementYears, monthlyRealReturn, netGapExpenses, fireIncomeNeeded, withdrawalRate, stopWorkAge, pensionAge, currentAge, totalCapitalNeeded);
+            createIncomeChart(netSalary, expensesWorking, expensesGap, netGapExpenses, pensionForGap, pensionForCalculation, fireIncomeNeeded, earlyPillar3, pillar3MonthlyPayout);
+            createDrawdownChart(capitalAtStopWork, gapYears, retirementYears, netGapExpenses, fireIncomeNeeded, monthlyRealReturn, stopWorkAge, pensionAge);
+            updateMCChart();
+
+            document.getElementById('resultsSection').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // ============ MC CHART ============
+        function updateMCChart() {
+            if (!mcResults) return;
+            
+            const useLogScale = document.getElementById('useLogScale').checked;
+            const numSimulations = mcResults.paths.length;
+            const totalYears = mcResults.paths[0].length - 1;
+            const currentAge = parseInt(document.getElementById('currentAge').value) || 35;
+
+            const labels = [];
+            for (let y = 0; y <= totalYears; y++) labels.push(`${currentAge + y} god`);
+
+            const sortedByEnd = [...mcResults.paths].sort((a, b) => a[a.length - 1] - b[b.length - 1]);
+            const p10Path = sortedByEnd[Math.floor(numSimulations * 0.1)];
+            const p25Path = sortedByEnd[Math.floor(numSimulations * 0.25)];
+            const p50Path = sortedByEnd[Math.floor(numSimulations * 0.5)];
+            const p75Path = sortedByEnd[Math.floor(numSimulations * 0.75)];
+            const p90Path = sortedByEnd[Math.floor(numSimulations * 0.9)];
+
+            const datasets = [
+                { label: '90. percentil', data: p90Path, borderColor: 'rgba(52,211,153,0.5)', borderWidth: 1, pointRadius: 0, fill: false },
+                { label: '75. percentil', data: p75Path, borderColor: 'rgba(52,211,153,0.35)', borderWidth: 1, pointRadius: 0, fill: false },
+                { label: 'Medijan (50%)', data: p50Path, borderColor: '#4a8eff', borderWidth: 2.5, pointRadius: 0, fill: false },
+                { label: '25. percentil', data: p25Path, borderColor: 'rgba(248,113,113,0.35)', borderWidth: 1, pointRadius: 0, fill: false },
+                { label: '10. percentil', data: p10Path, borderColor: 'rgba(248,113,113,0.5)', borderWidth: 1, pointRadius: 0, fill: false }
+            ];
+
+            if (mcChart) mcChart.destroy();
+            mcChart = new Chart(document.getElementById('mcChart').getContext('2d'), {
+                type: 'line',
+                data: { labels, datasets },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: true, position: 'top', labels: { boxWidth: 12, padding: 12 } },
+                        tooltip: { callbacks: { label: ctx => ctx.dataset.label + ': ' + formatCurrency(ctx.raw) } }
+                    },
+                    scales: {
+                        y: {
+                            type: useLogScale ? 'logarithmic' : 'linear',
+                            ticks: { callback: v => formatCurrency(v) },
+                            title: { display: true, text: 'Realna vrijednost (€)' },
+                            grid: { color: '#2a3040' }
+                        },
+                        x: { title: { display: true, text: 'Dob' }, grid: { color: '#2a3040' } }
+                    }
+                }
+            });
+        }
+
+        // ============ MAIN CHART ============
+        function createMainChart(currentSavings, monthlySavings, yearsWorking, gapYears, retirementYears, monthlyRealReturn, netGapExpenses, fireWithdraw, withdrawalRate, stopWorkAge, pensionAge, currentAge, targetCapital) {
+            const labels = [];
+            const portfolioData = [];
+            const targetData = [];
+            let balance = currentSavings;
+
+            const totalYears = yearsWorking + gapYears + retirementYears;
+            for (let y = 0; y <= totalYears; y++) {
+                labels.push(`${currentAge + y}`);
+
+                if (y <= yearsWorking) {
+                    if (y > 0) {
+                        for (let m = 0; m < 12; m++) balance = balance * (1 + monthlyRealReturn) + monthlySavings;
+                    }
+                    targetData.push(targetCapital);
+                } else if (y <= yearsWorking + gapYears) {
+                    for (let m = 0; m < 12; m++) balance = balance * (1 + monthlyRealReturn) - netGapExpenses;
+                    targetData.push(null);
+                } else {
+                    for (let m = 0; m < 12; m++) balance = balance * (1 + monthlyRealReturn) - fireWithdraw;
+                    targetData.push(null);
+                }
+                portfolioData.push(Math.max(0, balance));
+            }
+
+            if (mainChart) mainChart.destroy();
+            mainChart = new Chart(document.getElementById('mainChart').getContext('2d'), {
+                type: 'line',
+                data: {
+                    labels,
+                    datasets: [
+                        {
+                            label: 'Portfolio (realni)',
+                            data: portfolioData,
+                            borderColor: '#4a8eff',
+                            backgroundColor: 'rgba(74,142,255,0.08)',
+                            fill: true, tension: 0.3, borderWidth: 2
+                        },
+                        {
+                            label: 'Cilj pri FIRE',
+                            data: targetData,
+                            borderColor: '#f87171',
+                            borderDash: [5, 5],
+                            fill: false, pointRadius: 0, borderWidth: 1.5
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'top', labels: { boxWidth: 12 } },
+                        tooltip: { callbacks: { label: ctx => ctx.dataset.label + ': ' + formatCurrency(ctx.raw) } }
+                    },
+                    scales: {
+                        y: { ticks: { callback: v => formatCurrency(v) }, grid: { color: '#2a3040' } },
+                        x: { title: { display: true, text: 'Dob' }, grid: { color: '#2a3040' } }
+                    }
+                }
+            });
+        }
+
+        // ============ INCOME CHART ============
+        // FIX: Show actual salary vs expenses in working phase, and correct bar labels
+        function createIncomeChart(netSalary, expensesWorking, expensesGapTotal, netGapExpenses, pensionForGap, pensionForCalculation, fireIncome, earlyPillar3, pillar3MonthlyPayout) {
+            if (incomeChart) incomeChart.destroy();
+
+            const totalRetIncome = pensionForCalculation + fireIncome;
+            incomeChart = new Chart(document.getElementById('incomeChart').getContext('2d'), {
+                type: 'bar',
+                data: {
+                    labels: ['Dok radite', 'Gap period', 'U mirovini'],
+                    datasets: [
+                        {
+                            label: 'Troškovi',
+                            data: [expensesWorking, expensesGapTotal, totalRetIncome > 0 ? Math.max(totalRetIncome, pensionForCalculation + fireIncome) : 0],
+                            backgroundColor: 'rgba(248,113,113,0.4)',
+                            borderColor: '#f87171',
+                            borderWidth: 1
+                        },
+                        {
+                            label: 'Plaća / Mirovina',
+                            data: [netSalary, 0, pensionForCalculation],
+                            backgroundColor: 'rgba(52,211,153,0.4)',
+                            borderColor: '#34d399',
+                            borderWidth: 1
+                        },
+                        {
+                            label: 'Portfolio / III. stup',
+                            data: [0, earlyPillar3 ? pillar3MonthlyPayout : 0, fireIncome],
+                            backgroundColor: 'rgba(74,142,255,0.4)',
+                            borderColor: '#4a8eff',
+                            borderWidth: 1
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'top', labels: { boxWidth: 12 } },
+                        tooltip: { callbacks: { label: ctx => ctx.dataset.label + ': ' + formatNumber(ctx.raw) + ' €' } }
+                    },
+                    scales: {
+                        y: { beginAtZero: true, ticks: { callback: v => v + ' €' }, grid: { color: '#2a3040' } },
+                        x: { grid: { color: '#2a3040' } }
+                    }
+                }
+            });
+        }
+
+        // ============ DRAWDOWN CHART ============
+        function createDrawdownChart(capitalAtStopWork, gapYears, retirementYears, netGapExpenses, fireWithdraw, monthlyRealReturn, stopWorkAge, pensionAge) {
+            const labels = [];
+            const data = [];
+            let balance = capitalAtStopWork;
+
+            for (let y = 0; y <= gapYears + retirementYears; y++) {
+                labels.push(`${stopWorkAge + y}`);
+                if (y > 0) {
+                    const expense = y <= gapYears ? netGapExpenses : fireWithdraw;
+                    for (let m = 0; m < 12; m++) balance = balance * (1 + monthlyRealReturn) - expense;
+                }
+                data.push(Math.max(0, balance));
+            }
+
+            if (drawdownChart) drawdownChart.destroy();
+            drawdownChart = new Chart(document.getElementById('drawdownChart').getContext('2d'), {
+                type: 'line',
+                data: {
+                    labels,
+                    datasets: [{
+                        label: 'Preostali kapital (realni)',
+                        data,
+                        borderColor: '#a78bfa',
+                        backgroundColor: 'rgba(167,139,250,0.08)',
+                        fill: true, tension: 0.3, borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'top', labels: { boxWidth: 12 } },
+                        tooltip: { callbacks: { label: ctx => formatCurrency(ctx.raw) } }
+                    },
+                    scales: {
+                        y: { beginAtZero: true, ticks: { callback: v => formatCurrency(v) }, grid: { color: '#2a3040' } },
+                        x: { title: { display: true, text: 'Dob' }, grid: { color: '#2a3040' } }
+                    }
+                }
+            });
+        }
+
+        // ============ PLAN TRACKER ============
+        function getEntries() {
+            const stored = localStorage.getItem('fireTrackerEntries');
+            return stored ? JSON.parse(stored) : [];
+        }
+        function saveEntries(entries) { localStorage.setItem('fireTrackerEntries', JSON.stringify(entries)); }
+        function getLastCalculation() {
+            const stored = localStorage.getItem('fireLastCalculation');
+            return stored ? JSON.parse(stored) : null;
+        }
+        function saveLastCalculation() {
+            if (lastCalculation) localStorage.setItem('fireLastCalculation', JSON.stringify(lastCalculation));
+        }
+
+        function addEntry() {
+            const month = document.getElementById('entryMonth').value;
+            const amount = parseFloat(document.getElementById('entryAmount').value);
+            if (!month || !amount || amount <= 0) { alert('Unesite ispravne podatke!'); return; }
+
+            const entries = getEntries();
+            const existingIndex = entries.findIndex(e => e.month === month);
+            if (existingIndex >= 0) {
+                entries[existingIndex].amount = amount;
+            } else {
+                entries.push({ month, amount, date: new Date().toISOString() });
+            }
+            entries.sort((a, b) => a.month.localeCompare(b.month));
+            saveEntries(entries);
+            document.getElementById('entryAmount').value = '';
+            updateTracker();
+        }
+
+        function deleteEntry(month) {
+            saveEntries(getEntries().filter(e => e.month !== month));
+            updateTracker();
+        }
+
+        function clearAllEntries() {
+            if (confirm('Jeste li sigurni da želite obrisati sve unose?')) {
+                localStorage.removeItem('fireTrackerEntries');
+                updateTracker();
+            }
+        }
+
+        function updateTracker() {
+            const calc = getLastCalculation();
+            const entries = getEntries();
+
+            if (!calc) {
+                document.getElementById('trackerTarget').textContent = 'Izračunajte prvo!';
+                return;
+            }
+
+            let actualCapital = calc.currentSavings;
+            const monthlyRealReturn = (calc.expectedReturn - calc.inflation) / 100 / 12;
+
+            entries.forEach(entry => {
+                actualCapital = actualCapital * (1 + monthlyRealReturn) + entry.amount;
+            });
+
+            const manualValue = parseFloat(document.getElementById('currentPortfolioValue').value);
+            if (manualValue && manualValue > 0) actualCapital = manualValue;
+
+            // FIX: Calculate expected capital properly based on actual elapsed months
+            const monthsSinceStart = entries.length;
+            let expectedCapital = calc.currentSavings;
+            for (let m = 0; m < monthsSinceStart; m++) {
+                expectedCapital = expectedCapital * (1 + monthlyRealReturn) + calc.monthlySavings;
+            }
+
+            const deviation = actualCapital - expectedCapital;
+            const progress = (actualCapital / calc.targetCapital) * 100;
+            
+            // FIX: Better "months ahead/behind" using binary search on expected growth curve
+            let monthsAhead = 0;
+            if (calc.monthlySavings > 0 && deviation !== 0) {
+                // Find at which month the expected path reaches the actual capital
+                let testCapital = calc.currentSavings;
+                let testMonths = 0;
+                const targetValue = actualCapital;
+                while (testCapital < targetValue && testMonths < calc.yearsWorking * 12 + 120) {
+                    testCapital = testCapital * (1 + monthlyRealReturn) + calc.monthlySavings;
+                    testMonths++;
+                }
+                monthsAhead = testMonths - monthsSinceStart;
+            }
+
+            // Projected FIRE date
+            let projectedMonths = 0;
+            let tempCapital = actualCapital;
+            if (calc.monthlySavings > 0) {
+                while (tempCapital < calc.targetCapital && projectedMonths < 600) {
+                    tempCapital = tempCapital * (1 + monthlyRealReturn) + calc.monthlySavings;
+                    projectedMonths++;
+                }
+            }
+            const projectedDate = new Date();
+            projectedDate.setMonth(projectedDate.getMonth() + projectedMonths);
+
+            document.getElementById('trackerTarget').textContent = formatCurrency(calc.targetCapital);
+            document.getElementById('trackerActual').textContent = formatCurrency(actualCapital);
+            
+            const deviationEl = document.getElementById('trackerDeviation');
+            deviationEl.textContent = (deviation >= 0 ? '+' : '') + formatCurrency(deviation);
+            deviationEl.className = 'tracker-stat-value ' + (deviation >= 0 ? 'positive' : 'negative');
+
+            const progressEl = document.getElementById('trackerProgress');
+            progressEl.textContent = progress.toFixed(1) + '%';
+            progressEl.className = 'tracker-stat-value ' + (progress >= 100 ? 'positive' : 'neutral');
+
+            const monthsAheadEl = document.getElementById('trackerMonthsAhead');
+            monthsAheadEl.textContent = (monthsAhead >= 0 ? '+' : '') + monthsAhead + ' mj';
+            monthsAheadEl.className = 'tracker-stat-value ' + (monthsAhead >= 0 ? 'positive' : 'negative');
+
+            document.getElementById('trackerProjectedDate').textContent = projectedDate.toLocaleDateString('hr-HR', { month: 'short', year: 'numeric' });
+
+            renderEntriesTable(entries);
+            createTrackerChart(entries, calc, actualCapital);
+        }
+
+        function renderEntriesTable(entries) {
+            const container = document.getElementById('entriesTable');
+            if (entries.length === 0) {
+                container.innerHTML = '<div class="no-data">Nema unosa. Dodajte svoju mjesečnu štednju.</div>';
+                return;
+            }
+            let html = `<table class="entries-table"><thead><tr><th>Mjesec</th><th>Iznos (€)</th><th>Akcija</th></tr></thead><tbody>`;
+            entries.forEach(entry => {
+                html += `<tr><td>${entry.month}</td><td>${formatNumber(entry.amount)}</td><td><button class="delete-btn" onclick="deleteEntry('${entry.month}')">Obriši</button></td></tr>`;
+            });
+            html += '</tbody></table>';
+            container.innerHTML = html;
+        }
+
+        function createTrackerChart(entries, calc, currentCapital) {
+            const monthlyRealReturn = (calc.expectedReturn - calc.inflation) / 100 / 12;
+            const labels = ['Početak'];
+            const actualData = [calc.currentSavings];
+            const targetData = [calc.currentSavings];
+            
+            let cumCapital = calc.currentSavings;
+            entries.forEach((entry, i) => {
+                cumCapital = cumCapital * (1 + monthlyRealReturn) + entry.amount;
+                labels.push(entry.month);
+                actualData.push(cumCapital);
+                
+                let expectedCapital = calc.currentSavings;
+                for (let m = 0; m <= i; m++) {
+                    expectedCapital = expectedCapital * (1 + monthlyRealReturn) + calc.monthlySavings;
+                }
+                targetData.push(expectedCapital);
+            });
+
+            const targetLine = new Array(labels.length).fill(calc.targetCapital);
+
+            if (trackerChart) trackerChart.destroy();
+            trackerChart = new Chart(document.getElementById('trackerChart').getContext('2d'), {
+                type: 'line',
+                data: {
+                    labels,
+                    datasets: [
+                        {
+                            label: 'Stvarni kapital',
+                            data: actualData,
+                            borderColor: '#34d399',
+                            backgroundColor: 'rgba(52,211,153,0.08)',
+                            fill: true, tension: 0.3, borderWidth: 2
+                        },
+                        {
+                            label: 'Očekivani kapital',
+                            data: targetData,
+                            borderColor: '#4a8eff',
+                            borderDash: [5, 5],
+                            fill: false, borderWidth: 1.5
+                        },
+                        {
+                            label: 'FIRE cilj',
+                            data: targetLine,
+                            borderColor: '#f87171',
+                            borderWidth: 1.5,
+                            borderDash: [10, 5],
+                            fill: false, pointRadius: 0
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'top', labels: { boxWidth: 12 } },
+                        tooltip: { callbacks: { label: ctx => ctx.dataset.label + ': ' + formatCurrency(ctx.raw) } }
+                    },
+                    scales: {
+                        y: { beginAtZero: true, ticks: { callback: v => formatCurrency(v) }, grid: { color: '#2a3040' } },
+                        x: { grid: { color: '#2a3040' } }
+                    }
+                }
+            });
+        }
+
+        // ============ EXPORT/IMPORT ============
+        function getAllCalculatorInputs() {
+            const inputs = {};
+            ['currentAge','stopWorkAge','pensionAge','lifeExpectancy',
+             'netSalary','expensesWorking','expensesGap','expensesRetirement',
+             'only1_umanjeni','comb12_umanjeni','comb123_umanjeni',
+             'only1_realni','comb12_realni','comb123_realni',
+             'only1_uvećani','comb12_uvećani','comb123_uvećani',
+             'pillar3Balance','pillar3Return','pillar3MonthlyContrib','pillar3MonthlyPayout',
+             'currentSavings','expectedReturn','volatility','inflation',
+             'withdrawalRate','mcSimulations'
+            ].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) inputs[id] = el.value;
+            });
+            inputs.earlyPillar3Payout = document.getElementById('earlyPillar3Payout')?.checked || false;
+            inputs.pillar3PayoutType = document.getElementById('pillar3PayoutType')?.value || 'temporary';
+            inputs.activeScenario = getActiveScenario();
+            return inputs;
+        }
+
+        function setAllCalculatorInputs(inputs) {
+            Object.keys(inputs).forEach(id => {
+                const el = document.getElementById(id);
+                if (el) {
+                    if (el.type === 'checkbox') el.checked = inputs[id];
+                    else el.value = inputs[id];
+                }
+            });
+            const checkbox = document.getElementById('earlyPillar3Payout');
+            const options = document.getElementById('pillar3Options');
+            if (checkbox && options) options.style.display = checkbox.checked ? 'block' : 'none';
+            // Restore active scenario
+            if (inputs.activeScenario) {
+                document.getElementById('activeScenario').value = inputs.activeScenario;
+                document.querySelectorAll('[id^="scenarioBtn_"]').forEach(b => b.classList.remove('active'));
+                const btn = document.getElementById('scenarioBtn_' + inputs.activeScenario);
+                if (btn) btn.classList.add('active');
+                const labels = { umanjeni: 'Umanjeni', realni: 'Realni', uvećani: 'Uvećani' };
+                document.getElementById('activeScenarioLabel').innerHTML = `▶ Scenarij za izračun: <strong>${labels[inputs.activeScenario]}</strong>`;
+            }
+            updateTimelineAndSavings();
+        }
+
+        function exportAllData() {
+            const data = {
+                version: '3.0',
+                exportDate: new Date().toISOString(),
+                calculatorInputs: getAllCalculatorInputs(),
+                trackerEntries: getEntries(),
+                lastCalculation: getLastCalculation()
+            };
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `FIRE_Kalkulator_Backup_${new Date().toISOString().slice(0, 10)}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        function importAllData(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const statusEl = document.getElementById('importStatus');
+            statusEl.style.display = 'block';
+            statusEl.style.color = 'var(--c-text-dim)';
+            statusEl.textContent = '📥 Učitavam...';
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    if (!data.calculatorInputs) throw new Error('Nevažeći format datoteke');
+                    setAllCalculatorInputs(data.calculatorInputs);
+                    if (data.trackerEntries && Array.isArray(data.trackerEntries)) saveEntries(data.trackerEntries);
+                    if (data.lastCalculation) { lastCalculation = data.lastCalculation; saveLastCalculation(); }
+                    statusEl.style.color = 'var(--c-green)';
+                    statusEl.innerHTML = `✅ Uspješno uvezeno! <small>(${new Date(data.exportDate).toLocaleString('hr-HR')})</small>`;
+                    updateTracker();
+                } catch (err) {
+                    statusEl.style.color = 'var(--c-red)';
+                    statusEl.textContent = '❌ Greška: ' + err.message;
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = '';
+        }
+
+        // ============ AUTO-SAVE ============
+        const AUTOSAVE_KEY = 'fireCalculatorInputs';
+        function saveCalculatorInputs() { localStorage.setItem(AUTOSAVE_KEY, JSON.stringify(getAllCalculatorInputs())); }
+        function loadCalculatorInputs() {
+            const stored = localStorage.getItem(AUTOSAVE_KEY);
+            if (stored) {
+                try { setAllCalculatorInputs(JSON.parse(stored)); }
+                catch (e) { console.warn('Could not load saved inputs:', e); }
+            }
+        }
+
+        let saveTimeout;
+        function autoSaveInputs() {
+            clearTimeout(saveTimeout);
+            saveTimeout = setTimeout(saveCalculatorInputs, 500);
+        }
+        document.querySelectorAll('input, select').forEach(el => {
+            if (el.id && el.id !== 'entryMonth' && el.id !== 'entryAmount' && el.id !== 'currentPortfolioValue') {
+                el.addEventListener('input', autoSaveInputs);
+                el.addEventListener('change', autoSaveInputs);
+            }
+        });
+
+        // ============ INIT ============
+        document.addEventListener('DOMContentLoaded', function() {
+            const calc = getLastCalculation();
+            if (calc) lastCalculation = calc;
+            loadCalculatorInputs();
+            updateTracker();
+        });
+    </script>
+</body>
+</html>
